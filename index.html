@@ -44,19 +44,19 @@
     <section class="section-head" id="latest"><div><span class="eyebrow">LATEST FROM THE DISTRICT</span><h2>తాజా వార్తలు</h2><p class="section-intro">మా బృందం ప్రచురించిన తాజా కథనాలు.</p></div><button class="filter-btn" id="searchBtn">⌕ వార్తలు వెతకండి</button></section>
     <section class="news-layout"><div class="news-list" id="newsList"><div class="feed-loading">వార్తలను లోడ్ చేస్తున్నాం…</div></div>
       <aside class="sidebar">
-        <div class="widget"><span class="eyebrow">EDITOR'S PICKS</span><h3>ముఖ్య కథనాలు</h3><div id="sidebarPicks"><p class="meta">ప్రచురించిన కథనాలు ఇక్కడ కనిపిస్తాయి.</p></div></div>
+        <div class="widget"><span class="eyebrow">EDITOR'S PICKS</span><h3>ముఖ్య కథనాలు</h3><div id="sidebarPicks"></div></div>
         <div class="widget subscribe"><span class="eyebrow">DAILY ALERTS</span><h3>వార్తలు మిస్ కాకండి</h3><p>కొత్త వార్తల నోటిఫికేషన్ల కోసం అనుమతి ఇవ్వండి.</p><button id="notifyBtn">🔔 నోటిఫికేషన్లు ఆన్ చేయండి</button></div>
       </aside>
     </section>
 
     <section class="category-band" id="district"><div><span class="eyebrow">DISTRICT DESK</span><h2>మన మహబూబాబాద్ జిల్లా</h2><p>జిల్లాలోని మండలాలు, గ్రామాలు మరియు ప్రజలకు సంబంధించిన వార్తలు.</p></div>
       <div class="district-chips"><span>మహబూబాబాద్</span><span>కేసముద్రం</span><span>నెల్లికుదురు</span><span>గూడూరు</span><span>డోర్నకల్</span><span>తొర్రూరు</span><span>కురవి</span><span>చిన్నగూడూరు</span></div>
-      <div class="district-feed" id="districtNews"><p class="meta">జిల్లా వార్తలు ప్రచురించబడినప్పుడు ఇక్కడ కనిపిస్తాయి.</p></div>
+      <div class="district-feed" id="districtNews" hidden></div>
     </section>
 
-    <section class="category-section" id="politics"><div class="section-head"><div><span class="eyebrow">POLITICS</span><h2>రాజకీయాలు</h2></div><a href="#latest" class="section-more">అన్ని వార్తలు చూడండి →</a></div><div class="category-news-grid" id="politicsNews"><p class="meta">ఇంకా రాజకీయ వార్తలు ప్రచురించలేదు.</p></div></section>
-    <section class="category-section" id="education"><div class="section-head"><div><span class="eyebrow">EDUCATION</span><h2>విద్య</h2></div><a href="#latest" class="section-more">అన్ని వార్తలు చూడండి →</a></div><div class="category-news-grid" id="educationNews"><p class="meta">ఇంకా విద్యా వార్తలు ప్రచురించలేదు.</p></div></section>
-    <section class="category-section" id="jobs"><div class="section-head"><div><span class="eyebrow">JOBS & CAREERS</span><h2>ఉద్యోగ సమాచారం</h2></div><a href="#latest" class="section-more">అన్ని వార్తలు చూడండి →</a></div><div class="category-news-grid" id="jobsNews"><p class="meta">ఇంకా ఉద్యోగ వార్తలు ప్రచురించలేదు.</p></div></section>
+    <section class="category-section" id="politics" hidden><div class="section-head"><div><span class="eyebrow">POLITICS</span><h2>రాజకీయాలు</h2></div><a href="#latest" class="section-more">అన్ని వార్తలు చూడండి →</a></div><div class="category-news-grid" id="politicsNews"></div></section>
+    <section class="category-section" id="education" hidden><div class="section-head"><div><span class="eyebrow">EDUCATION</span><h2>విద్య</h2></div><a href="#latest" class="section-more">అన్ని వార్తలు చూడండి →</a></div><div class="category-news-grid" id="educationNews"></div></section>
+    <section class="category-section" id="jobs" hidden><div class="section-head"><div><span class="eyebrow">JOBS & CAREERS</span><h2>ఉద్యోగ సమాచారం</h2></div><a href="#latest" class="section-more">అన్ని వార్తలు చూడండి →</a></div><div class="category-news-grid" id="jobsNews"></div></section>
 
     <section class="join-reporter" id="events"><div><span class="eyebrow">COMMUNITY NEWSROOM</span><h2>మీ ప్రాంతంలో జరిగిన వార్తను మాతో పంచుకోండి.</h2><p>మీరు పంపిన కథనాన్ని మా బృందం పరిశీలించి, ఆమోదించిన తర్వాత మాత్రమే ప్రచురిస్తుంది.</p></div><button class="reporter-btn" id="reporterBtn2">Reporter Login →</button></section>
   </main>
