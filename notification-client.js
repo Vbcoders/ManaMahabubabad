@@ -1,6 +1,6 @@
 /* ManaMahabubabad Firebase Web Push */
 (function(){
- const cfg={apiKey:'AIzaSyAFCAqMsz8RkfS4JpAIVUT27CrWr2cCtJs',authDomain:'chat-fe97c.firebaseapp.com',projectId:'chat-fe97c',storageBucket:'chat-fe97c.firebasestorage.app',messagingSenderId:'577320453917',appId:'1:577320453917:web:fbea459344dc71d1ad03f4'};
+ const cfg={apiKey:'AIzaSyD1OSuBIx13ZXlxfispoGNjm-E0yZiuIio',authDomain:'chat-fe97c.firebaseapp.com',projectId:'chat-fe97c',storageBucket:'chat-fe97c.firebasestorage.app',messagingSenderId:'577320453917',appId:'1:577320453917:web:fbea459344dc71d1ad03f4'};
  const vapid='BDUyQAZQZ73h7pP0NJCJrAC-mRP7kmzmGWLS7jvRFEGxaIA-DLgI6bpbWz_5VoV-ATnYMo6qhDyRNDYZmUvCpQo',sdk='https://www.gstatic.com/firebasejs/10.14.1/';
  let ready;
  const load=src=>new Promise((ok,bad)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>bad(Error('Firebase SDK could not load'));document.head.appendChild(s)});
