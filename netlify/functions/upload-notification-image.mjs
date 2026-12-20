@@ -52,6 +52,5 @@ export default async request=>{
     if(!uploaded.ok){const detail=await uploaded.text();console.error('Supabase Storage upload error:',uploaded.status,detail);return reply(502,{error:'Supabase compressed image upload failed. Check the Supabase secret key and bucket settings.'})}
     const imageUrl=supabaseUrl.replace(/\\/$/,'')+'/storage/v1/object/public/'+bucket+'/'+objectPath.split('/').map(encodeURIComponent).join('/');
     return reply(200,{imageUrl,compressedBytes:compressed.length,format:'jpeg'});
-    return reply(200,{imageUrl});
   }catch(error){console.error('upload-notification-image:',error);return reply(500,{error:error.message||'Image upload failed'})}
 };
