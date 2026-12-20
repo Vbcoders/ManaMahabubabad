@@ -33,7 +33,7 @@ export default async request=>{
     const form=await request.formData(),file=form.get('image'),newsId=String(form.get('newsId')||'');
     if(!file||typeof file.arrayBuffer!=='function')return reply(400,{error:'Select a news image before sending'});
     if(!/^[A-Za-z0-9_-]{1,120}$/.test(newsId))return reply(400,{error:'Invalid news ID'});
-    if(file.size<1||file.size>5*1024*1024)return reply(400,{error:'Image must be smaller than 5 MB'});
+    if(file.size<1||file.size>10*1024*1024)return reply(400,{error:'Image must be smaller than 10 MB'});
     const type=file.type||'',ext=extension(type);
     if(!ext)return reply(400,{error:'Only JPG, PNG and WebP images are allowed'});
     const bytes=Buffer.from(await file.arrayBuffer());
