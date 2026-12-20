@@ -81,7 +81,7 @@ async function loadPublishedNews(){
     if(rows.length)renderHero(rows[0]);
     else{
       const h=$('.lead-card');
-      if(h){h.querySelector('h2').textContent='మహబూబాబాద్ తాజా వార్తలు';h.querySelector('p').textContent='మా బృందం పరిశీలించి ప్రచురించిన వార్తలు త్వరలో ఇక్కడ కనిపిస్తాయి.';h.querySelector('.hero-image').style.backgroundImage='linear-gradient(135deg,#6f151b,#bd3439 58%,#e7a56d)';h.querySelector('[data-open]').disabled=true;h.querySelector('[data-share]').disabled=true}
+      if(h){h.querySelector('h2').textContent='మహబూబాబాద్ తాజా వార్తలు';h.querySelector('p').textContent='మా బృందం పరిశీలించి ప్రచురించిన వార్తలు త్వరలో ఇక్కడ కనిపిస్తాయి.';h.querySelector('.hero-image').style.backgroundImage='linear-gradient(135deg,#6f151b,#bd3439 58%,#e7a56d)';h.querySelector('[data-open]').removeAttribute('href');h.querySelector('[data-share]').disabled=true}
     }
   }catch(e){console.error('Published news:',e);const list=$('#newsList');if(list)list.innerHTML='<div class="empty-state">వార్తలను లోడ్ చేయలేకపోయాం. దయచేసి కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.</div>'}
 }
