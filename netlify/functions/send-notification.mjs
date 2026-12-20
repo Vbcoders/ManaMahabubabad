@@ -1,5 +1,6 @@
 import admin from 'firebase-admin';
 import {randomUUID} from 'node:crypto';
+import sharp from 'sharp';
 
 const siteUrl=process.env.SITE_URL||'https://mahabubabad.netlify.app';
 const supabaseUrl=process.env.SUPABASE_URL||'https://gpfrxtlmweecxqqeozne.supabase.co';
@@ -13,23 +14,42 @@ function getAdmin(){
   return admin;
 }
 function parseNewsImage(dataUrl){
-  const match=String(dataUrl||'').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
+  const match=String(dataUrl||'').match(/^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
   if(!match)return null;
-  const type=match[1].toLowerCase(),bytes=Buffer.from(match[2],'base64');
-  const valid=type==='image/jpeg'?bytes.length>3&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:
-    type==='image/png'?bytes.length>8&&bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4e&&bytes[3]===0x47:
-    bytes.length>12&&bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP';
-  if(!valid||bytes.length>5*1024*1024)return null;
-  return {type,bytes,ext:type==='image/jpeg'?'jpg':type==='image/png'?'png':'webp'};
+  const bytes=Buffer.from(match[2],'base64');
+  return bytes.length>=16&&bytes.length<=8*1024*1024?bytes:null;
 }
-async function storeNewsImage(dataUrl,newsId,secret){
-  const parsed=parseNewsImage(dataUrl);
-  if(!parsed)throw new Error('The published story image is not a usable JPG, PNG or WebP. Upload a custom notification image instead.');
-  const path='news/'+newsId+'/auto-'+Date.now()+'-'+randomUUID()+'.'+parsed.ext;
-  const endpoint=supabaseUrl.replace(/\/$/,'')+'/storage/v1/object/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
-  const uploaded=await fetch(endpoint,{method:'POST',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':parsed.type,'x-upsert':'false'},body:parsed.bytes});
-  if(!uploaded.ok){const detail=await uploaded.text();console.error('Supabase news-image upload error:',uploaded.status,detail);throw new Error('Could not prepare the news image for push notifications. Check Supabase Storage settings.');}
-  return supabaseUrl.replace(/\/$/,'')+'/storage/v1/object/public/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
+async function compressForPush(input){
+  const meta=await sharp(input,{limitInputPixels:40000000}).metadata();
+  if(!['jpeg','png','webp'].includes(meta.format)||!meta.width||!meta.height)throw new Error('Unsupported or invalid news image format.');
+  let output=await sharp(input,{limitInputPixels:40000000}).rotate().resize({width:1200,height:1200,fit:'inside',withoutEnlargement:true}).jpeg({quality:72,mozjpeg:true,progressive:true}).toBuffer();
+  for(const quality of [62,52,42]){
+    if(output.length<=300*1024)break;
+    output=await sharp(input,{limitInputPixels:40000000}).rotate().resize({width:1000,height:1000,fit:'inside',withoutEnlargement:true}).jpeg({quality,mozjpeg:true,progressive:true}).toBuffer();
+  }
+  if(output.length>450*1024)throw new Error('Could not compress this image to a notification-friendly size.');
+  return output;
+}
+async function uploadPushImage(bytes,newsId,secret,folder='news'){
+  const compressed=await compressForPush(bytes);
+  const path=folder+'/'+newsId+'/push-'+Date.now()+'-'+randomUUID()+'.jpg';
+  const endpoint=supabaseUrl.replace(/\\/$/,'')+'/storage/v1/object/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
+  const uploaded=await fetch(endpoint,{method:'POST',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'image/jpeg','x-upsert':'false'},body:compressed});
+  if(!uploaded.ok){const detail=await uploaded.text();console.error('Supabase notification image upload error:',uploaded.status,detail);throw new Error('Could not upload the compressed notification image. Check Supabase Storage settings.');}
+  return supabaseUrl.replace(/\\/$/,'')+'/storage/v1/object/public/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
+}
+async function downloadNewsImage(url){
+  const parsed=new URL(url);
+  const allowedHosts=['firebasestorage.googleapis.com','storage.googleapis.com','gpfrxtlmweecxqqeozne.supabase.co','images.unsplash.com','i.imgur.com'];
+  if(parsed.protocol!=='https:'||!allowedHosts.includes(parsed.hostname))throw new Error('The news image is hosted on an unsupported image server. Upload a custom notification image instead.');
+  const response=await fetch(parsed,{signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw new Error('Could not download the published news image.');
+  const type=(response.headers.get('content-type')||'').split(';')[0].toLowerCase();
+  const length=Number(response.headers.get('content-length')||0);
+  if(!type.startsWith('image/')||(length&&length>8*1024*1024))throw new Error('The published news image is not a supported image or is too large.');
+  const bytes=Buffer.from(await response.arrayBuffer());
+  if(!bytes.length||bytes.length>8*1024*1024)throw new Error('The published news image is larger than the processing limit.');
+  return bytes;
 }
 export default async request=>{
   if(request.method==='OPTIONS')return new Response('',{status:204,headers});
@@ -52,9 +72,11 @@ export default async request=>{
       if(!story.exists)return reply(404,{error:'News story not found'});
       const news=story.data()||{},secret=process.env.SUPABASE_SERVICE_ROLE_KEY;
       if(!secret)return reply(500,{error:'SUPABASE_SERVICE_ROLE_KEY is missing in Netlify environment variables'});
-      if(String(news.imageData||'').startsWith('data:image/'))imageUrl=await storeNewsImage(news.imageData,newsId,secret);
-      else if(/^https:\/\//i.test(String(news.imageUrl||'')))imageUrl=String(news.imageUrl).trim();
-      else return reply(400,{error:'This news story has no usable image. Upload a custom notification image to continue.'});
+      let sourceBytes=null;
+      if(String(news.imageData||'').startsWith('data:image/'))sourceBytes=parseNewsImage(news.imageData);
+      else if(/^https:\/\//i.test(String(news.imageUrl||'')))sourceBytes=await downloadNewsImage(String(news.imageUrl).trim());
+      if(!sourceBytes)return reply(400,{error:'This news story has no usable image. Upload a custom notification image instead.'});
+      imageUrl=await uploadPushImage(sourceBytes,newsId,secret,'news');
     }
     const base=new URL(siteUrl),target=new URL(input.url||'/',base);
     if(target.protocol!=='https:'||target.origin!==base.origin)return reply(400,{error:'Notification URL must belong to this website'});
