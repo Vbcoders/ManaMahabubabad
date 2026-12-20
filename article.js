@@ -1,0 +1,31 @@
+const firebaseConfig={apiKey:'AIzaSyD1OSuBIx13ZXlxfispoGNjm-E0yZiuIio',authDomain:'chat-fe97c.firebaseapp.com',databaseURL:'https://chat-fe97c-default-rtdb.firebaseio.com',projectId:'chat-fe97c',storageBucket:'chat-fe97c.firebasestorage.app',messagingSenderId:'577320453917',appId:'1:577320453917:web:9a9d34cc088d0053ad03f4',measurementId:'G-H09PJFVCTT'};
+const $=s=>document.querySelector(s);
+function dateText(v){const d=v?.toDate?v.toDate():v?.seconds?new Date(v.seconds*1000):null;return d?d.toLocaleString('te-IN',{dateStyle:'medium',timeStyle:'short'}):'తాజా వార్త'}
+function safeImage(v){const s=String(v||'');return /^https:\/\/[^\s"'<>]+$/i.test(s)||/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(s)?s:''}
+function showError(msg){$('#articleState').textContent=msg}
+async function init(){
+ const id=new URLSearchParams(location.search).get('id');
+ if(!id||!/^[A-Za-z0-9_-]{5,150}$/.test(id)){showError('ఈ వార్త లింక్ సరైనది కాదు.');return}
+ try{
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  const db=firebase.firestore(),doc=await db.collection('news').doc(id).get();
+  if(!doc.exists||doc.data().published!==true){showError('ఈ వార్త అందుబాటులో లేదు లేదా ఇంకా ప్రచురించబడలేదు.');return}
+  const n=doc.data(),title=String(n.title||'ManaMahabubabad News'),content=String(n.content||'');
+  document.title=title+' | ManaMahabubabad';
+  $('meta[name="description"]').content=content.slice(0,155)||'మహబూబాబాద్ జిల్లా తాజా వార్తలు.';
+  $('link[rel="canonical"]').href=location.href;
+  $('meta[property="og:title"]')?.setAttribute('content',title);
+  $('#articleTitle').textContent=title;$('#articleCategory').textContent=n.category||'మహబూబాబాద్';
+  $('#articleMeta').textContent=dateText(n.createdAt)+' • '+String(n.location||'మహబూబాబాద్');
+  $('#articleContent').textContent=content;
+  const img=safeImage(n.imageData||n.imageUrl);
+  if(img){$('#articleImage').src=img;$('#articleImage').alt=title;$('#articleImage').hidden=false}
+  $('#articleState').hidden=true;$('#articleDetail').hidden=false;
+  $('#shareArticle').onclick=async()=>{const data={title,text:title+' — ManaMahabubabad',url:location.href};if(navigator.share){try{await navigator.share(data)}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);$('#shareArticle').textContent='లింక్ కాపీ అయింది'}};
+  const related=await db.collection('news').where('published','==',true).limit(20).get(),items=[];
+  related.forEach(d=>{if(d.id!==id)items.push({id:d.id,...d.data()})});
+  items.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  if(items.length){$('#relatedNews').innerHTML=items.slice(0,4).map(x=>'<a href="article.html?id='+encodeURIComponent(x.id)+'">'+String(x.title||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+' →</a>').join('');$('#relatedSection').hidden=false}
+ }catch(e){console.error(e);showError('వార్తను లోడ్ చేయలేకపోయాం. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.')}
+}
+document.addEventListener('DOMContentLoaded',init);
