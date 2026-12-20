@@ -1,4 +1,4 @@
-/* ManaMahabubabad UI fixes — mobile, theme, share preview, content protection and push client */
+/* ManaMahabubabad UI fixes — mobile, theme, share preview and push client */
 document.addEventListener('DOMContentLoaded',()=>{
   setTimeout(()=>{
     const theme=document.querySelector('#themeBtn');if(theme)theme.dataset.fixed='1';
