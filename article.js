@@ -12,13 +12,15 @@ async function init(){
   if(!doc.exists||doc.data().published!==true){showError('ఈ వార్త అందుబాటులో లేదు లేదా ఇంకా ప్రచురించబడలేదు.');return}
   const n=doc.data(),title=String(n.title||'ManaMahabubabad News'),content=String(n.content||'');
   document.title=title+' | ManaMahabubabad';
+  const img=safeImage(n.imageData||n.imageUrl);
   $('meta[name="description"]').content=content.slice(0,155)||'మహబూబాబాద్ జిల్లా తాజా వార్తలు.';
   $('link[rel="canonical"]').href=location.href;
-  $('meta[property="og:title"]')?.setAttribute('content',title);$('meta[property="og:description"]')?.setAttribute('content',content.slice(0,155));if(img){let ogImage=$('meta[property="og:image"]');if(ogImage)ogImage.setAttribute('content',img)}
+  $('meta[property="og:title"]')?.setAttribute('content',title);
+  $('meta[property="og:description"]')?.setAttribute('content',content.slice(0,155));
+  if(img){let ogImage=$('meta[property="og:image"]');if(!ogImage){ogImage=document.createElement('meta');ogImage.setAttribute('property','og:image');document.head.appendChild(ogImage)}ogImage.setAttribute('content',img)}
   $('#articleTitle').textContent=title;$('#articleCategory').textContent=n.category||'మహబూబాబాద్';
   $('#articleMeta').textContent=dateText(n.createdAt)+' • '+String(n.location||'మహబూబాబాద్');
   $('#articleContent').textContent=content;
-  const img=safeImage(n.imageData||n.imageUrl);
   if(img){$('#articleImage').src=img;$('#articleImage').alt=title;$('#articleImage').hidden=false}
   const publishedDate=n.createdAt?.toDate?n.createdAt.toDate():n.createdAt?.seconds?new Date(n.createdAt.seconds*1000):null;
   const articleSchema={"@context":"https://schema.org","@type":"NewsArticle","headline":title,"articleBody":content,"inLanguage":"te-IN","datePublished":publishedDate?publishedDate.toISOString():undefined,"author":{"@type":"Organization","name":"ManaMahabubabad"},"publisher":{"@type":"Organization","name":"ManaMahabubabad"},"mainEntityOfPage":location.href};
