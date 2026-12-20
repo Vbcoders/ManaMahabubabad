@@ -35,8 +35,10 @@ function bindNewsCards(){}
 
 function renderCategoryFeed(id,rows,emptyText){
   const el=$('#'+id);if(!el)return;
-  const items=rows.slice(0,3);
-  el.innerHTML=items.length?items.map(n=>newsCardMarkup(n,true)).join(''):'<p class="category-empty">'+emptyText+'</p>';
+  const items=rows.slice(0,3),section=el.closest('.category-section');
+  if(section)section.hidden=!items.length;
+  el.hidden=!items.length;
+  el.innerHTML=items.map(n=>newsCardMarkup(n,true)).join('');
   bindNewsCards(el,items);
 }
 function renderPublic(rows){
@@ -47,12 +49,9 @@ function renderPublic(rows){
     bindNewsCards(list,items);
   }
   const featured=rows.slice(1,4),featuredEl=$('#featuredList');
-  if(featuredEl){
-    featuredEl.innerHTML=featured.length?featured.map(n=>newsCardMarkup(n,true)).join(''):'<div class="feed-empty">మరిన్ని వార్తలు ప్రచురించినప్పుడు ఇక్కడ కనిపిస్తాయి.</div>';
-    bindNewsCards(featuredEl,featured);
-  }
+  if(featuredEl){featuredEl.hidden=!featured.length;featuredEl.innerHTML=featured.map(n=>newsCardMarkup(n,true)).join('');bindNewsCards(featuredEl,featured);}
   const picks=$('#sidebarPicks');
-  if(picks)picks.innerHTML=rows.slice(0,5).map((n,i)=>'<button class="pick-link" type="button" data-pick="'+i+'"><span>'+(i+1)+'</span>'+safe(n.title||'')+'</button>').join('')||'<p class="meta">ఇంకా కథనాలు లేవు.</p>';
+  if(picks){picks.innerHTML=rows.slice(0,5).map((n,i)=>'<button class="pick-link" type="button" data-pick="'+i+'"><span>'+(i+1)+'</span>'+safe(n.title||'')+'</button>').join('');const widget=picks.closest('.widget');if(widget)widget.hidden=!rows.length;}
   if(picks)picks.querySelectorAll('[data-pick]').forEach((b,i)=>b.addEventListener('click',()=>{if(rows[i]?.id)location.href='article.html?id='+encodeURIComponent(rows[i].id)}));
   const category=n=>String(n.category||'').trim().toLowerCase();
   renderCategoryFeed('politicsNews',rows.filter(n=>['రాజకీయాలు','politics'].includes(category(n))),'ఇంకా రాజకీయ వార్తలు ప్రచురించలేదు.');
