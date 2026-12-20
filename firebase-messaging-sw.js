@@ -2,7 +2,7 @@
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
 
-const FIREBASE_API_KEY=String.fromCharCode(65,105,122,97,83,121,65,70,67,65,113,77,115,122,56,82,107,102,83,52,90,112,65,73,80,106,70,110,100,55,49,100,67,114,87,114,50,67,116,74,115);
+const FIREBASE_API_KEY='AIzaSyD1OSuBIx13ZXlxfispoGNjm-E0yZiuIio';
 
 firebase.initializeApp({
   apiKey:FIREBASE_API_KEY,
