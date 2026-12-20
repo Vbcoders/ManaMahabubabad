@@ -111,3 +111,7 @@ footer{margin-top:42px;background:#201c1a;color:#f7f2ed}
 body.dark .category-band,body.dark .feed-loading,body.dark .feed-empty,body.dark .category-empty{background:#1b1917;color:var(--muted)}
 body.dark .district-chips span,body.dark .widget{background:var(--card);border-color:var(--line);color:var(--ink)}
 body.dark .subscribe{background:#211c1a}
+
+/* Telugu auto-translation controls in reporter news form */
+.translate-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-3px 0 16px}.translate-btn{border-color:#8f171d;color:#8f171d;font-weight:800}.translate-btn:disabled{opacity:.6;cursor:wait}.translate-tools .meta{margin:0;line-height:1.5}
+body.dark .translate-btn{color:#fca5a5;border-color:#8f171d}
