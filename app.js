@@ -21,11 +21,16 @@ async function loadReporterNews(u){const list=$('#myNewsList');if(!list||!db)ret
 function compressImage(file){return new Promise((resolve,reject)=>{if(!file)return resolve('');if(file.size>2*1024*1024)return reject(new Error('Image must be below 2 MB'));if(!/^image\/(jpeg|png|webp)$/.test(file.type))return reject(new Error('Only JPG, PNG and WebP are allowed'));const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const scale=Math.min(1,1000/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext('2d',{alpha:false}).drawImage(im,0,0,c.width,c.height);let q=.72;const go=()=>c.toBlob(b=>{if(!b)return reject(new Error('Image compression failed'));if(b.size>700000&&q>.42){q-=.08;return go()}if(b.size>700000)return reject(new Error('Image is still too large; choose a smaller image'));const rr=new FileReader();rr.onload=()=>resolve(rr.result);rr.onerror=()=>reject(new Error('Image encoding failed'));rr.readAsDataURL(b)},'image/jpeg',q);go()};im.onerror=()=>reject(new Error('Invalid image'));im.src=r.result};r.onerror=()=>reject(new Error('Could not read image'));r.readAsDataURL(file)})}
 
 async function translateChunkToTelugu(text){
-  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=te&dt=t&q='+encodeURIComponent(text);
-  const response=await fetch(url);
-  if(!response.ok)throw new Error('Translation service is temporarily unavailable.');
-  const data=await response.json();
-  return (data[0]||[]).map(part=>part[0]||'').join('');
+  const response=await fetch('/.netlify/functions/translate-telugu',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text})
+  });
+  let data={};
+  try{data=await response.json()}catch(e){}
+  if(!response.ok)throw new Error(data.error||'Translation service is temporarily unavailable.');
+  if(!data.translated)throw new Error('Translation returned empty text.');
+  return data.translated;
 }
 async function translateTextToTelugu(text){
   const chunks=[];
