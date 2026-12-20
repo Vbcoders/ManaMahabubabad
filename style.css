@@ -106,3 +106,8 @@ footer{margin-top:42px;background:#201c1a;color:#f7f2ed}
  .category-news-grid .mini-card{grid-template-columns:95px minmax(0,1fr)}
  .footer-grid{grid-template-columns:1fr}
 }
+
+.text-link{text-decoration:none;display:inline-block}
+body.dark .category-band,body.dark .feed-loading,body.dark .feed-empty,body.dark .category-empty{background:#1b1917;color:var(--muted)}
+body.dark .district-chips span,body.dark .widget{background:var(--card);border-color:var(--line);color:var(--ink)}
+body.dark .subscribe{background:#211c1a}
