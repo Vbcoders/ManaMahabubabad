@@ -31,7 +31,7 @@ export default async request=>{
     let successCount=0,failureCount=0;const invalid=[];
     for(let i=0;i<docs.length;i+=500){
       const batch=docs.slice(i,i+500),tokens=batch.map(d=>d.get('token'));
-      const result=await a.messaging().sendEachForMulticast({tokens,notification:{title,body},data:{title,body,url:target.toString(),newsId:String(input.newsId||'')},webpush:{fcmOptions:{link:target.toString()},notification:{icon:base.origin+'/notification-icon.png'}}});
+      const result=await a.messaging().sendEachForMulticast({tokens,notification:{title,body},data:{title,body,url:target.toString(),newsId:String(input.newsId||'')},webpush:{fcmOptions:{link:target.toString()},notification:{icon:base.origin+'/notification-icon.svg'}}});
       successCount+=result.successCount;failureCount+=result.failureCount;
       result.responses.forEach((r,j)=>{if(!r.success&&['messaging/registration-token-not-registered','messaging/invalid-registration-token'].includes(r.error?.code))invalid.push(batch[j].ref)});
     }
