@@ -20,17 +20,14 @@ self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 
 messaging.onBackgroundMessage(async payload=>{
-  // Firebase Console notification messages are automatically displayed by FCM
-  // while the site is in the background. Do not display them a second time.
   if(payload?.notification)return;
-
   const d=payload?.data||{};
   const title=d.title||'ManaMahabubabad';
   const body=d.body||'కొత్త వార్త వచ్చింది.';
   await self.registration.showNotification(title,{
     body,
-    icon:'/notification-icon.svg?v=20261220-2',
-    badge:'/notification-icon.svg?v=20261220-2',
+    icon:'/notification-icon.svg?v=20261220-M',
+    badge:'/notification-icon.svg?v=20261220-M',
     tag:d.notificationId||('mm-'+Date.now()),
     renotify:true,
     data:{url:d.url||'./',newsId:d.newsId||''}
