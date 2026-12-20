@@ -1,5 +1,6 @@
 import admin from 'firebase-admin';
 import {randomUUID} from 'node:crypto';
+import sharp from 'sharp';
 const siteUrl=process.env.SITE_URL||'https://mahabubabad.netlify.app';
 const supabaseUrl=process.env.SUPABASE_URL||'https://gpfrxtlmweecxqqeozne.supabase.co';
 const bucket='news-notification-images';
@@ -35,13 +36,22 @@ export default async request=>{
     if(file.size<1||file.size>5*1024*1024)return reply(400,{error:'Image must be smaller than 5 MB'});
     const type=file.type||'',ext=extension(type);
     if(!ext)return reply(400,{error:'Only JPG, PNG and WebP images are allowed'});
-    const bytes=new Uint8Array(await file.arrayBuffer());
+    const bytes=Buffer.from(await file.arrayBuffer());
     if(!validImage(bytes,type))return reply(400,{error:'The selected file is not a valid '+type+' image'});
-    const objectPath='admin/'+newsId+'/'+Date.now()+'-'+randomUUID()+'.'+ext;
-    const endpoint=supabaseUrl.replace(/\/$/,'')+'/storage/v1/object/'+bucket+'/'+objectPath.split('/').map(encodeURIComponent).join('/');
-    const uploaded=await fetch(endpoint,{method:'POST',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':type,'x-upsert':'false'},body:bytes});
-    if(!uploaded.ok){const detail=await uploaded.text();console.error('Supabase Storage upload error:',uploaded.status,detail);return reply(502,{error:'Supabase image upload failed. Check the Supabase secret key and bucket settings.'})}
-    const imageUrl=supabaseUrl.replace(/\/$/,'')+'/storage/v1/object/public/'+bucket+'/'+objectPath.split('/').map(encodeURIComponent).join('/');
+    const meta=await sharp(bytes,{limitInputPixels:40000000}).metadata();
+    if(!['jpeg','png','webp'].includes(meta.format)||!meta.width||!meta.height)return reply(400,{error:'The selected file is not a valid supported image'});
+    let compressed=await sharp(bytes,{limitInputPixels:40000000}).rotate().resize({width:1200,height:1200,fit:'inside',withoutEnlargement:true}).jpeg({quality:72,mozjpeg:true,progressive:true}).toBuffer();
+    for(const quality of [62,52,42]){
+      if(compressed.length<=300*1024)break;
+      compressed=await sharp(bytes,{limitInputPixels:40000000}).rotate().resize({width:1000,height:1000,fit:'inside',withoutEnlargement:true}).jpeg({quality,mozjpeg:true,progressive:true}).toBuffer();
+    }
+    if(compressed.length>450*1024)return reply(400,{error:'Could not compress this image enough for push notifications. Please choose another image.'});
+    const objectPath='admin/'+newsId+'/'+Date.now()+'-'+randomUUID()+'.jpg';
+    const endpoint=supabaseUrl.replace(/\\/$/,'')+'/storage/v1/object/'+bucket+'/'+objectPath.split('/').map(encodeURIComponent).join('/');
+    const uploaded=await fetch(endpoint,{method:'POST',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'image/jpeg','x-upsert':'false'},body:compressed});
+    if(!uploaded.ok){const detail=await uploaded.text();console.error('Supabase Storage upload error:',uploaded.status,detail);return reply(502,{error:'Supabase compressed image upload failed. Check the Supabase secret key and bucket settings.'})}
+    const imageUrl=supabaseUrl.replace(/\\/$/,'')+'/storage/v1/object/public/'+bucket+'/'+objectPath.split('/').map(encodeURIComponent).join('/');
+    return reply(200,{imageUrl,compressedBytes:compressed.length,format:'jpeg'});
     return reply(200,{imageUrl});
   }catch(error){console.error('upload-notification-image:',error);return reply(500,{error:error.message||'Image upload failed'})}
 };
