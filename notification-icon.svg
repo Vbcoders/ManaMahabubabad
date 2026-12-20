@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#b91c1c"/><circle cx="96" cy="96" r="69" fill="none" stroke="#fff" stroke-width="8" opacity=".9"/><path d="M48 126V65h17l31 38 31-38h17v61h-19V94l-29 34-29-34v32z" fill="#fff"/><path d="M45 145h102" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#4c5669"/>
+<text x="256" y="202" text-anchor="middle" font-family="Arial,sans-serif" font-size="61" font-weight="800" fill="#fff">Mahabubabad</text>
+<rect x="66" y="246" width="380" height="53" rx="18" fill="#fff"/>
+<rect x="119" y="324" width="327" height="53" rx="18" fill="#fff"/>
+<rect x="173" y="402" width="273" height="53" rx="18" fill="#fff"/>
+</svg>
