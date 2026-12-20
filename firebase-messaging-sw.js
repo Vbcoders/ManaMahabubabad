@@ -29,8 +29,8 @@ messaging.onBackgroundMessage(async payload=>{
   const body=d.body||'కొత్త వార్త వచ్చింది.';
   await self.registration.showNotification(title,{
     body,
-    icon:'./favicon.ico',
-    badge:'./favicon.ico',
+    icon:'/notification-icon.svg',
+    badge:'/notification-icon.svg',
     tag:d.notificationId||('mm-'+Date.now()),
     renotify:true,
     data:{url:d.url||'./',newsId:d.newsId||''}
