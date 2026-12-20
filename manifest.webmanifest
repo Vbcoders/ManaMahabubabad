@@ -9,7 +9,7 @@
   "theme_color": "#4c5669",
   "icons": [
     {
-      "src": "/notification-icon.svg",
+      "src": "/notification-icon.svg?v=20261220-M",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
