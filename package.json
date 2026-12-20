@@ -2,6 +2,11 @@
   "name": "manamahabubabad",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
-  "dependencies": { "firebase-admin": "^13.0.2" }
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "sharp": "^0.34.3"
+  }
 }
