@@ -14,7 +14,7 @@ function getAdmin(){
   return admin;
 }
 function parseNewsImage(dataUrl){
-  const match=String(dataUrl||'').match(/^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
+  const match=String(dataUrl||'').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
   if(!match)return null;
   const bytes=Buffer.from(match[2],'base64');
   return bytes.length>=16&&bytes.length<=8*1024*1024?bytes:null;
