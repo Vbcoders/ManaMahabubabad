@@ -1,0 +1,18 @@
+{
+  "name": "ManaMahabubabad",
+  "short_name": "Mahabubabad",
+  "description": "మహబూబాబాద్ జిల్లా తాజా వార్తలు",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#4c5669",
+  "theme_color": "#4c5669",
+  "icons": [
+    {
+      "src": "/notification-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
