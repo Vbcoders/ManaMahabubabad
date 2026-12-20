@@ -3,5 +3,5 @@
 const ADMIN_EMAIL = 'vikasvikas3339@gmail.com';
 // Load the push composer after the admin page markup exists.
 const pushAdminScript=document.createElement('script');
-pushAdminScript.src='notification-admin.js?v=20260913-1';
+pushAdminScript.src='notification-admin.js?v=20261220-2';
 document.body.appendChild(pushAdminScript);
