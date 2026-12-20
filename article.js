@@ -20,6 +20,10 @@ async function init(){
   $('#articleContent').textContent=content;
   const img=safeImage(n.imageData||n.imageUrl);
   if(img){$('#articleImage').src=img;$('#articleImage').alt=title;$('#articleImage').hidden=false}
+  const publishedDate=n.createdAt?.toDate?n.createdAt.toDate():n.createdAt?.seconds?new Date(n.createdAt.seconds*1000):null;
+  const articleSchema={"@context":"https://schema.org","@type":"NewsArticle","headline":title,"articleBody":content,"inLanguage":"te-IN","datePublished":publishedDate?publishedDate.toISOString():undefined,"author":{"@type":"Organization","name":"ManaMahabubabad"},"publisher":{"@type":"Organization","name":"ManaMahabubabad"},"mainEntityOfPage":location.href};
+  if(img)articleSchema.image=[img];
+  const schemaTag=document.createElement('script');schemaTag.type='application/ld+json';schemaTag.textContent=JSON.stringify(articleSchema);document.head.appendChild(schemaTag);
   $('#articleState').hidden=true;$('#articleDetail').hidden=false;
   $('#shareArticle').onclick=async()=>{const data={title,text:title+' — ManaMahabubabad',url:location.href};if(navigator.share){try{await navigator.share(data)}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);$('#shareArticle').textContent='లింక్ కాపీ అయింది'}};
   const related=await db.collection('news').where('published','==',true).limit(20).get(),items=[];
