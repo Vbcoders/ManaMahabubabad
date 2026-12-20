@@ -10,7 +10,7 @@ async function init(){
   if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
   const db=firebase.firestore(),doc=await db.collection('news').doc(id).get();
   if(!doc.exists||doc.data().published!==true){showError('ఈ వార్త అందుబాటులో లేదు లేదా ఇంకా ప్రచురించబడలేదు.');return}
-  const n=doc.data(),title=String(n.title||'ManaMahabubabad News'),content=String(n.content||'');
+  const n={id,...doc.data()},title=String(n.title||'ManaMahabubabad News'),content=String(n.content||'');
   document.title=title+' | ManaMahabubabad';
   const img=safeImage(n.imageData||n.imageUrl);
   $('meta[name="description"]').content=content.slice(0,155)||'మహబూబాబాద్ జిల్లా తాజా వార్తలు.';
@@ -27,7 +27,11 @@ async function init(){
   if(img)articleSchema.image=[img];
   const schemaTag=document.createElement('script');schemaTag.type='application/ld+json';schemaTag.textContent=JSON.stringify(articleSchema);document.head.appendChild(schemaTag);
   $('#articleState').hidden=true;$('#articleDetail').hidden=false;
-  $('#shareArticle').onclick=async()=>{const data={title,text:title+' — ManaMahabubabad',url:location.href};if(navigator.share){try{await navigator.share(data)}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);$('#shareArticle').textContent='లింక్ కాపీ అయింది'}};
+  $('#shareArticle').onclick=()=>{if(typeof window.drawShare==='function')window.drawShare(n);$('#articleShareModal').classList.add('open')};
+  $('#closeArticleShare').onclick=()=>$('#articleShareModal').classList.remove('open');
+  $('#articleShareModal').addEventListener('click',e=>{if(e.target.id==='articleShareModal')e.currentTarget.classList.remove('open')});
+  $('#downloadArticleShare').onclick=()=>{const c=$('#shareCanvas'),a=document.createElement('a');a.download='ManaMahabubabad-News.png';a.href=c.toDataURL('image/png');a.click()};
+  $('#nativeArticleShare').onclick=async()=>{const c=$('#shareCanvas'),url=location.href;if(!navigator.share){try{await navigator.clipboard.writeText(url);$('#nativeArticleShare').textContent='లింక్ కాపీ అయింది'}catch(e){}return}c.toBlob(async blob=>{try{const file=new File([blob],'ManaMahabubabad-News.png',{type:'image/png'});const data={title,text:'ManaMahabubabad — పూర్తి వార్త: '+url,files:[file]};if(navigator.canShare&&!navigator.canShare({files:[file]}))delete data.files;await navigator.share(data)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}},'image/png')};
   const related=await db.collection('news').where('published','==',true).limit(20).get(),items=[];
   related.forEach(d=>{if(d.id!==id)items.push({id:d.id,...d.data()})});
   items.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
