@@ -20,9 +20,73 @@ function showReporterDashboard(u){if(!u){openModal('loginModal');return}let m=$(
 async function loadReporterNews(u){const list=$('#myNewsList');if(!list||!db)return;list.innerHTML='<div class="empty-state">వార్తలను లోడ్ చేస్తున్నాం...</div>';try{const s=await db.collection('news').where('reporterUid','==',u.uid).get(),rows=[];s.forEach(d=>rows.push({id:d.id,...d.data()}));rows.sort((a,b)=>(dateValue(b.createdAt)?.getTime()||0)-(dateValue(a.createdAt)?.getTime()||0));let p=0,pu=0,r=0;rows.forEach(n=>{if(n.rejected||n.status==='Rejected')r++;else if(n.published||n.status==='Published')pu++;else p++});$('#statTotal').textContent=rows.length;$('#statPending').textContent=p;$('#statPublished').textContent=pu;$('#statRejected').textContent=r;if(!rows.length){list.innerHTML='<div class="empty-state"><strong>ఇంకా వార్తలు లేవు</strong><p>మీ మొదటి వార్తను Submit News ద్వారా పంపండి.</p></div>';return}list.innerHTML=rows.map(n=>{const st=n.rejected||n.status==='Rejected'?'Rejected':n.published||n.status==='Published'?'Published':'Under Review';const img=imageOf(n);return `<article class="my-news-item"><div class="my-news-image">${img?`<img src="${img}" alt="">`:'NEWS'}</div><div class="my-news-body"><div class="my-news-top"><span class="tag">${safe(n.category||'News')}</span><span class="news-status ${st.toLowerCase().replace(' ','-')}">${st}</span></div><h4>${safe(n.title)}</h4><p>${safe((n.content||'').slice(0,150))}</p><div class="meta">${safe(n.location||'')} • ${formatDate(n.createdAt)}</div></div></article>`}).join('')}catch(e){console.error(e);list.innerHTML='<div class="empty-state">Firestore error. Check your Firestore rules.</div>'}}
 function compressImage(file){return new Promise((resolve,reject)=>{if(!file)return resolve('');if(file.size>2*1024*1024)return reject(new Error('Image must be below 2 MB'));if(!/^image\/(jpeg|png|webp)$/.test(file.type))return reject(new Error('Only JPG, PNG and WebP are allowed'));const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const scale=Math.min(1,1000/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext('2d',{alpha:false}).drawImage(im,0,0,c.width,c.height);let q=.72;const go=()=>c.toBlob(b=>{if(!b)return reject(new Error('Image compression failed'));if(b.size>700000&&q>.42){q-=.08;return go()}if(b.size>700000)return reject(new Error('Image is still too large; choose a smaller image'));const rr=new FileReader();rr.onload=()=>resolve(rr.result);rr.onerror=()=>reject(new Error('Image encoding failed'));rr.readAsDataURL(b)},'image/jpeg',q);go()};im.onerror=()=>reject(new Error('Invalid image'));im.src=r.result};r.onerror=()=>reject(new Error('Could not read image'));r.readAsDataURL(file)})}
 async function submitNews(e){e.preventDefault();const u=auth?.currentUser;if(!u){toast('Please login first');return}const b=$('#submitNews'),s=$('#uploadStatus');b.disabled=true;try{let img='';const f=$('#newsImage').files?.[0];if(f){s.textContent='Compressing image...';img=await compressImage(f)}s.textContent='Saving news to Firestore...';const loc=await new Promise(resolve=>{if(!navigator.geolocation)return resolve({permission:'unsupported'});navigator.geolocation.getCurrentPosition(p=>resolve({permission:'granted',latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:Math.round(p.coords.accuracy)}),()=>resolve({permission:'denied'}),{timeout:7000,maximumAge:300000})});await db.collection('news').add({title:$('#newsTitle').value.trim(),content:$('#newsContent').value.trim(),category:$('#newsCategory').value,location:$('#newsLocation').value.trim(),imageData:img,imageUrl:'',published:false,rejected:false,status:'UnderReview',reporterUid:u.uid,reporterEmail:u.email||'',reporterName:u.displayName||'Reporter',reporterLocation:loc,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});e.target.reset();s.textContent='News sent for admin approval.';toast('వార్త Admin approval కోసం పంపబడింది');loadReporterNews(u)}catch(err){console.error(err);s.textContent='';toast(err.message||'News save failed')}finally{b.disabled=false}}
-async function loadPublishedNews(){if(!db)return;try{const s=await db.collection('news').where('published','==',true).get(),rows=[];s.forEach(d=>rows.push({id:d.id,...d.data()}));rows.sort((a,b)=>(dateValue(b.createdAt)?.getTime()||0)-(dateValue(a.createdAt)?.getTime()||0));if(rows.length){renderPublic(rows);renderHero(rows[0])}}catch(e){console.error('Published news:',e)}}
-function renderPublic(rows){const list=$('#newsList');if(!list)return;list.innerHTML=rows.map(n=>{const img=imageOf(n);return `<article class="story news-card"><div class="image-placeholder story-image" ${img?`style="background-image:url('${img}');background-size:cover;background-position:center"`:''}></div><div class="story-content"><span class="tag">${safe(n.category||'మహబూబాబాద్')}</span><h3>${safe(n.title)}</h3><p>${safe((n.content||'').slice(0,180))}</p><div class="meta">${formatDate(n.createdAt)} • ${safe(n.location||'మహబూబాబాద్')}</div><button class="text-link fire-read">చదవండి →</button></div></article>`}).join('');$$('.fire-read').forEach((b,i)=>b.onclick=()=>openFirestoreArticle(rows[i]))}
-function renderHero(n){const h=$('.lead-card');if(!h)return;const img=imageOf(n),im=h.querySelector('.hero-image');if(img){im.style.backgroundImage=`url('${img}')`;im.style.backgroundSize='cover';im.style.backgroundPosition='center'}h.querySelector('.tag').textContent=n.category||'మహబూబాబాద్';h.querySelector('h2').textContent=n.title||'';h.querySelector('p').textContent=(n.content||'').slice(0,220);h.querySelector('.meta').textContent=formatDate(n.createdAt)+' • '+(n.location||'మహబూబాబాద్');h.querySelector('[data-open]').onclick=()=>openFirestoreArticle(n);h.querySelector('[data-share]').onclick=()=>{currentNews=n;currentTitle=n.title||currentTitle;drawShare(n);openModal('shareModal')}}
+function safeNewsImage(value){
+  const s=String(value||'');
+  if(/^https:\/\/[^\s"'<>]+$/i.test(s))return s;
+  if(/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(s))return s;
+  return '';
+}
+function newsCardMarkup(n,compact=false){
+  const img=safeNewsImage(imageOf(n)),title=safe(n.title||''),category=safe(n.category||'జిల్లా వార్తలు'),date=formatDate(n.createdAt),place=safe(n.location||'మహబూబాబాద్');
+  if(compact)return '<article class="mini-card news-card"><div class="mini-image" '+(img?'style="background-image:url(\\''+safe(img)+'\\')"':'')+'></div><div><span class="tag">'+category+'</span><h3>'+title+'</h3><div class="meta">'+date+' • '+place+'</div><button class="text-link" type="button">పూర్తి వార్త →</button></div></article>';
+  return '<article class="story news-card"><div class="story-image" '+(img?'style="background-image:url(\\''+safe(img)+'\\')"':'')+' role="img" aria-label="'+title+'"></div><div class="story-content"><span class="tag">'+category+'</span><h3>'+title+'</h3><p>'+safe((n.content||'').slice(0,220))+'</p><div class="meta">'+date+' • '+place+'</div><button class="text-link" type="button">పూర్తి వార్త చదవండి →</button></div></article>';
+}
+function bindNewsCards(container,rows){
+  if(!container)return;
+  container.querySelectorAll('article').forEach((card,i)=>card.addEventListener('click',()=>openFirestoreArticle(rows[i])));
+}
+function renderCategoryFeed(id,rows,emptyText){
+  const el=$('#'+id);if(!el)return;
+  const items=rows.slice(0,3);
+  el.innerHTML=items.length?items.map(n=>newsCardMarkup(n,true)).join(''):'<p class="category-empty">'+emptyText+'</p>';
+  bindNewsCards(el,items);
+}
+function renderPublic(rows){
+  const list=$('#newsList');
+  if(list){
+    const items=rows.slice(0,15);
+    list.innerHTML=items.length?items.map(n=>newsCardMarkup(n,false)).join(''):'<div class="empty-state"><strong>ఇంకా వార్తలు ప్రచురించలేదు</strong><p>కొత్త కథనాలు ప్రచురించిన వెంటనే ఇక్కడ కనిపిస్తాయి.</p></div>';
+    bindNewsCards(list,items);
+  }
+  const featured=rows.slice(1,4),featuredEl=$('#featuredList');
+  if(featuredEl){
+    featuredEl.innerHTML=featured.length?featured.map(n=>newsCardMarkup(n,true)).join(''):'<div class="feed-empty">మరిన్ని వార్తలు ప్రచురించినప్పుడు ఇక్కడ కనిపిస్తాయి.</div>';
+    bindNewsCards(featuredEl,featured);
+  }
+  const picks=$('#sidebarPicks');
+  if(picks)picks.innerHTML=rows.slice(0,5).map((n,i)=>'<button class="pick-link" type="button" data-pick="'+i+'"><span>'+(i+1)+'</span>'+safe(n.title||'')+'</button>').join('')||'<p class="meta">ఇంకా కథనాలు లేవు.</p>';
+  if(picks)picks.querySelectorAll('[data-pick]').forEach((b,i)=>b.addEventListener('click',()=>openFirestoreArticle(rows[i])));
+  const category=n=>String(n.category||'').trim().toLowerCase();
+  renderCategoryFeed('politicsNews',rows.filter(n=>['రాజకీయాలు','politics'].includes(category(n))),'ఇంకా రాజకీయ వార్తలు ప్రచురించలేదు.');
+  renderCategoryFeed('educationNews',rows.filter(n=>['విద్య','education'].includes(category(n))),'ఇంకా విద్యా వార్తలు ప్రచురించలేదు.');
+  renderCategoryFeed('jobsNews',rows.filter(n=>['ఉద్యోగాలు','jobs','careers'].includes(category(n))),'ఇంకా ఉద్యోగ వార్తలు ప్రచురించలేదు.');
+  renderCategoryFeed('districtNews',rows.filter(n=>['మహబూబాబాద్','జిల్లా','తెలంగాణ','district'].includes(category(n))),'ఇంకా జిల్లా వార్తలు ప్రచురించలేదు.');
+}
+function renderHero(n){
+  const h=$('.lead-card');if(!h||!n)return;
+  const img=safeNewsImage(imageOf(n)),im=h.querySelector('.hero-image');
+  if(im){im.style.backgroundImage=img?'url("'+img+'")':'linear-gradient(135deg,#6f151b,#bd3439 58%,#e7a56d)';im.style.backgroundSize='cover';im.style.backgroundPosition='center'}
+  h.querySelector('.tag').textContent=n.category||'మహబూబాబాద్';
+  h.querySelector('h2').textContent=n.title||'';
+  h.querySelector('p').textContent=(n.content||'').slice(0,240);
+  h.querySelector('.meta').textContent=formatDate(n.createdAt)+' • '+(n.location||'మహబూబాబాద్');
+  h.querySelector('[data-open]').onclick=()=>openFirestoreArticle(n);
+  h.querySelector('[data-share]').onclick=()=>{currentNews=n;currentTitle=n.title||currentTitle;drawShare(n);openModal('shareModal')};
+}
+async function loadPublishedNews(){
+  if(!db)return;
+  try{
+    const s=await db.collection('news').where('published','==',true).get(),rows=[];
+    s.forEach(d=>rows.push({id:d.id,...d.data()}));
+    rows.sort((a,b)=>(dateValue(b.createdAt)?.getTime()||0)-(dateValue(a.createdAt)?.getTime()||0));
+    renderPublic(rows);
+    if(rows.length)renderHero(rows[0]);
+    else{
+      const h=$('.lead-card');
+      if(h){h.querySelector('h2').textContent='మహబూబాబాద్ తాజా వార్తలు';h.querySelector('p').textContent='మా బృందం పరిశీలించి ప్రచురించిన వార్తలు త్వరలో ఇక్కడ కనిపిస్తాయి.';h.querySelector('.hero-image').style.backgroundImage='linear-gradient(135deg,#6f151b,#bd3439 58%,#e7a56d)';h.querySelector('[data-open]').disabled=true;h.querySelector('[data-share]').disabled=true}
+    }
+  }catch(e){console.error('Published news:',e);const list=$('#newsList');if(list)list.innerHTML='<div class="empty-state">వార్తలను లోడ్ చేయలేకపోయాం. దయచేసి కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.</div>'}
+}
 function openFirestoreArticle(n){currentNews=n;currentTitle=n.title||'ManaMahabubabad News';$('#modalTitle').textContent=n.title||'';const body=$('#modalBody');if(body){const img=imageOf(n);body.innerHTML=(img?`<img src="${img}" style="width:100%;max-height:420px;object-fit:cover;border-radius:16px" alt="">`:'')+`<p>${safe(n.content||'')}</p><div class="meta">${safe(n.location||'Mahabubabad')} • ${formatDate(n.createdAt)} • ${safe(n.reporterName||'Reporter')}</div>`}openModal('articleModal')}
 function searchNews(){const q=prompt('ఏ వార్త వెతకాలి?');if(!q)return;let n=0;$$('.news-card').forEach(c=>{const ok=c.innerText.toLowerCase().includes(q.toLowerCase());c.style.display=ok?'':'none';if(ok)n++});toast(n+' వార్తలు కనిపించాయి')}
 function enableNotifications(){if(!('Notification'in window)){toast('Browser notifications are not supported');return}Notification.requestPermission().then(p=>toast(p==='granted'?'Notifications enabled':'Permission not granted'))}
