@@ -14,7 +14,7 @@ async function init(){
   document.title=title+' | ManaMahabubabad';
   $('meta[name="description"]').content=content.slice(0,155)||'మహబూబాబాద్ జిల్లా తాజా వార్తలు.';
   $('link[rel="canonical"]').href=location.href;
-  $('meta[property="og:title"]')?.setAttribute('content',title);
+  $('meta[property="og:title"]')?.setAttribute('content',title);$('meta[property="og:description"]')?.setAttribute('content',content.slice(0,155));if(img){let ogImage=$('meta[property="og:image"]');if(ogImage)ogImage.setAttribute('content',img)}
   $('#articleTitle').textContent=title;$('#articleCategory').textContent=n.category||'మహబూబాబాద్';
   $('#articleMeta').textContent=dateText(n.createdAt)+' • '+String(n.location||'మహబూబాబాద్');
   $('#articleContent').textContent=content;
