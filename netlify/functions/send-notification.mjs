@@ -1,15 +1,13 @@
 import admin from 'firebase-admin';
-const siteUrl = process.env.SITE_URL || 'https://mahabubabad.netlify.app';
-const headers = {'Access-Control-Allow-Origin':siteUrl,'Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json'};
+const siteUrl=process.env.SITE_URL||'https://mahabubabad.netlify.app';
+const supabaseUrl=process.env.SUPABASE_URL||'https://gpfrxtlmweecxqqeozne.supabase.co';
+const bucket='news-notification-images';
+const headers={'Access-Control-Allow-Origin':siteUrl,'Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json'};
 const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers});
 function getAdmin(){
   const raw=process.env.FIREBASE_SERVICE_ACCOUNT;
-  if(!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT is not configured in Netlify');
-  if(!admin.apps.length){
-    let key;
-    try{key=JSON.parse(raw)}catch{throw new Error('FIREBASE_SERVICE_ACCOUNT must contain the complete service-account JSON')}
-    admin.initializeApp({credential:admin.credential.cert(key)});
-  }
+  if(!raw)throw new Error('FIREBASE_SERVICE_ACCOUNT is not configured in Netlify');
+  if(!admin.apps.length){let key;try{key=JSON.parse(raw)}catch{throw new Error('FIREBASE_SERVICE_ACCOUNT must contain the complete service-account JSON')}admin.initializeApp({credential:admin.credential.cert(key)});}
   return admin;
 }
 export default async request=>{
@@ -22,7 +20,12 @@ export default async request=>{
     const allowed=(process.env.PUSH_ADMIN_EMAIL||'vikasvikas3339@gmail.com').toLowerCase();
     if((user.email||'').toLowerCase()!==allowed)return reply(403,{error:'This account is not allowed to send notifications'});
     const input=await request.json(),title=String(input.title||'').trim().slice(0,120),body=String(input.body||'').trim().slice(0,180);
-    if(!title||!body)return reply(400,{error:'Notification title and message are required'});\n    const imageUrl=String(input.imageUrl||'').trim();\n    if(!imageUrl)return reply(400,{error:'A news image is required for every notification'});\n    let image;try{image=new URL(imageUrl)}catch{return reply(400,{error:'News image URL is invalid'})}\n    if(image.protocol!=='https:'||image.hostname!=='firebasestorage.googleapis.com'||!image.pathname.includes('/b/chat-fe97c.firebasestorage.app/o/push-news-images%2F'))return reply(400,{error:'Upload the news image using the admin image uploader'});
+    if(!title||!body)return reply(400,{error:'Notification title and message are required'});
+    const imageUrl=String(input.imageUrl||'').trim();
+    if(!imageUrl)return reply(400,{error:'A news image is required for every notification'});
+    let image;try{image=new URL(imageUrl)}catch{return reply(400,{error:'News image URL is invalid'})}
+    const supabase=new URL(supabaseUrl);
+    if(image.protocol!=='https:'||image.origin!==supabase.origin||!image.pathname.startsWith('/storage/v1/object/public/'+bucket+'/admin/'))return reply(400,{error:'Upload the news image using the admin image uploader'});
     const base=new URL(siteUrl),target=new URL(input.url||'/',base);
     if(target.protocol!=='https:'||target.origin!==base.origin)return reply(400,{error:'Notification URL must belong to this website'});
     const db=a.firestore(),snap=await db.collection('notificationTokens').get();
