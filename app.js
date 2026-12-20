@@ -33,7 +33,7 @@ function newsCardMarkup(n,compact=false){
 }
 function bindNewsCards(container,rows){
   if(!container)return;
-  container.querySelectorAll('article').forEach((card,i)=>card.addEventListener('click',()=>openFirestoreArticle(rows[i])));
+  container.querySelectorAll('article').forEach((card,i)=>card.addEventListener('click',()=>{if(rows[i]?.id)location.href='article.html?id='+encodeURIComponent(rows[i].id)}));
 }
 function renderCategoryFeed(id,rows,emptyText){
   const el=$('#'+id);if(!el)return;
@@ -55,7 +55,7 @@ function renderPublic(rows){
   }
   const picks=$('#sidebarPicks');
   if(picks)picks.innerHTML=rows.slice(0,5).map((n,i)=>'<button class="pick-link" type="button" data-pick="'+i+'"><span>'+(i+1)+'</span>'+safe(n.title||'')+'</button>').join('')||'<p class="meta">ఇంకా కథనాలు లేవు.</p>';
-  if(picks)picks.querySelectorAll('[data-pick]').forEach((b,i)=>b.addEventListener('click',()=>openFirestoreArticle(rows[i])));
+  if(picks)picks.querySelectorAll('[data-pick]').forEach((b,i)=>b.addEventListener('click',()=>{if(rows[i]?.id)location.href='article.html?id='+encodeURIComponent(rows[i].id)}));
   const category=n=>String(n.category||'').trim().toLowerCase();
   renderCategoryFeed('politicsNews',rows.filter(n=>['రాజకీయాలు','politics'].includes(category(n))),'ఇంకా రాజకీయ వార్తలు ప్రచురించలేదు.');
   renderCategoryFeed('educationNews',rows.filter(n=>['విద్య','education'].includes(category(n))),'ఇంకా విద్యా వార్తలు ప్రచురించలేదు.');
@@ -70,7 +70,7 @@ function renderHero(n){
   h.querySelector('h2').textContent=n.title||'';
   h.querySelector('p').textContent=(n.content||'').slice(0,240);
   h.querySelector('.meta').textContent=formatDate(n.createdAt)+' • '+(n.location||'మహబూబాబాద్');
-  h.querySelector('[data-open]').onclick=()=>openFirestoreArticle(n);
+  h.querySelector('[data-open]').onclick=()=>{if(n.id)location.href='article.html?id='+encodeURIComponent(n.id)};
   h.querySelector('[data-share]').onclick=()=>{currentNews=n;currentTitle=n.title||currentTitle;drawShare(n);openModal('shareModal')};
 }
 async function loadPublishedNews(){
