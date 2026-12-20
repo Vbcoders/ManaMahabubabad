@@ -19,7 +19,7 @@
     x.fillText(String(n?.category||'మహబూబాబాద్').toUpperCase(),58,282);
     x.fillStyle=INK;x.font='800 59px Arial,"Noto Sans Telugu",sans-serif';
     const titleLines=wrap(x,n?.title||'మహబూబాబాద్ తాజా వార్తలు',58,375,964,78,4);
-    const imageTop=Math.max(510,375+titleLines*78+48),imageHeight=Math.min(900, H-imageTop-410);
+    const imageTop=Math.max(510,375+titleLines*78+48),imageHeight=Math.min(900, H-imageTop-560);
     const img=String(n?.imageData||n?.imageUrl||'');
     function finish(){
       // Short excerpt below the news photo
