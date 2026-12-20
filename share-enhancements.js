@@ -1,59 +1,48 @@
-/* ManaMahabubabad — full-screen portrait news share artwork */
+/* ManaMahabubabad — portrait news share: photo first, headline directly below */
 (function(){
   const W=1080,H=1920,INK='#202633',SLATE='#4c5669',RED='#a51f2b',PAPER='#ffffff';
-  function storyUrl(n){
-    return n?.id ? location.origin+'/article.html?id='+encodeURIComponent(n.id) : location.href;
-  }
+  function storyUrl(n){return n?.id?location.origin+'/article.html?id='+encodeURIComponent(n.id):location.href;}
   window.drawShare=function(n){
-    const c=document.getElementById('shareCanvas'); if(!c)return;
+    const c=document.getElementById('shareCanvas');if(!c)return;
     c.width=W;c.height=H;
     const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
     x.fillStyle=PAPER;x.fillRect(0,0,W,H);
-    // Brand masthead
-    x.fillStyle=SLATE;x.fillRect(0,0,W,174);
-    x.fillStyle='#fff';x.font='800 54px Arial,sans-serif';x.fillText('Mahabubabad',58,82);
-    x.font='500 28px Arial,"Noto Sans Telugu",sans-serif';x.fillText('మన జిల్లా • మన వార్తలు',60,132);
-    // Category and title
-    x.fillStyle=RED;x.fillRect(58,218,116,9);
-    x.fillStyle='#6b7280';x.font='700 25px Arial,"Noto Sans Telugu",sans-serif';
-    x.fillText(String(n?.category||'మహబూబాబాద్').toUpperCase(),58,282);
-    x.fillStyle=INK;x.font='800 59px Arial,"Noto Sans Telugu",sans-serif';
-    const titleLines=wrap(x,n?.title||'మహబూబాబాద్ తాజా వార్తలు',58,375,964,78,4);
-    const imageTop=Math.max(510,375+titleLines*78+48),imageHeight=Math.min(900, H-imageTop-560);
+    x.fillStyle=SLATE;x.fillRect(0,0,W,142);
+    x.fillStyle='#fff';x.font='800 48px Arial,sans-serif';x.fillText('ManaMahabubabad',54,66);
+    x.font='500 25px Arial,"Noto Sans Telugu",sans-serif';x.fillText('మన జిల్లా • మన వార్తలు',56,111);
+    const imageX=42,imageY=174,imageW=996,imageH=1040;
     const img=String(n?.imageData||n?.imageUrl||'');
     function finish(){
-      // Short excerpt below the news photo
-      x.fillStyle=INK;x.font='400 31px Arial,"Noto Sans Telugu",sans-serif';
-      wrap(x,n?.content||'మహబూబాబాద్ జిల్లా తాజా వార్తలు.',58,imageTop+imageHeight+70,964,49,3);
-      const footerY=H-245;
-      x.fillStyle='#f1f2f4';x.fillRect(0,footerY,W,245);
-      x.fillStyle=RED;x.fillRect(58,footerY+40,9,112);
-      x.fillStyle=INK;x.font='800 27px Arial,sans-serif';x.fillText('READ FULL NEWS',90,footerY+76);
-      x.font='600 27px Arial,sans-serif';x.fillStyle='#263c70';
-      wrap(x,storyUrl(n),90,footerY+124,900,38,2);
-      x.fillStyle='#697080';x.font='22px Arial,sans-serif';
-      x.fillText('ManaMahabubabad • '+new Date().toLocaleDateString('en-IN'),58,H-28);
+      x.fillStyle=RED;x.fillRect(54,1250,104,8);
+      x.fillStyle='#6b7280';x.font='700 23px Arial,"Noto Sans Telugu",sans-serif';
+      x.fillText(String(n?.category||'మహబూబాబాద్').toUpperCase(),54,1302);
+      x.fillStyle=INK;x.font='800 47px Arial,"Noto Sans Telugu",sans-serif';
+      wrap(x,n?.title||'మహబూబాబాద్ తాజా వార్తలు',54,1372,972,62,3);
+      x.fillStyle='#f1f2f4';x.fillRect(0,1640,W,280);
+      x.fillStyle=INK;x.font='800 34px Arial,sans-serif';x.fillText('ManaMahabubabad',54,1702);
+      x.fillStyle='#263c70';x.font='600 25px Arial,sans-serif';
+      wrap(x,'Read full news: '+storyUrl(n),54,1760,970,38,2);
+      x.fillStyle='#697080';x.font='22px Arial,sans-serif';x.fillText(new Date().toLocaleDateString('en-IN'),54,1885);
     }
-    if(img){
-      const im=new Image();im.crossOrigin='anonymous';
-      im.onload=()=>{
+    function drawPhoto(im){
+      if(im){
         const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
-        const scale=Math.max(W-116>0?964/iw:1,imageHeight/ih),dw=iw*scale,dh=ih*scale;
-        x.save();x.beginPath();x.roundRect(58,imageTop,964,imageHeight,18);x.clip();
-        x.drawImage(im,58+(964-dw)/2,imageTop+(imageHeight-dh)/2,dw,dh);x.restore();finish();
-      };
-      im.onerror=()=>{x.fillStyle='#e8eaf0';x.fillRect(58,imageTop,964,imageHeight);finish()};
-      im.src=img;
-    }else{x.fillStyle='#e8eaf0';x.fillRect(58,imageTop,964,imageHeight);finish()}
+        const scale=Math.max(imageW/iw,imageH/ih),dw=iw*scale,dh=ih*scale;
+        x.save();x.beginPath();x.roundRect(imageX,imageY,imageW,imageH,18);x.clip();
+        x.drawImage(im,imageX+(imageW-dw)/2,imageY+(imageH-dh)/2,dw,dh);x.restore();
+      }else{x.fillStyle='#e8eaf0';x.fillRect(imageX,imageY,imageW,imageH);}
+      finish();
+    }
+    if(img){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>drawPhoto(im);im.onerror=()=>drawPhoto(null);im.src=img;}
+    else drawPhoto(null);
   };
   function wrap(x,text,px,py,maxWidth,lineHeight,maxLines){
     const words=String(text||'').split(/\s+/),lines=[];let line='';
     for(const word of words){const test=line?line+' '+word:word;
-      if(x.measureText(test).width>maxWidth&&line){lines.push(line);line=word;if(lines.length>=maxLines)break}
+      if(x.measureText(test).width>maxWidth&&line){lines.push(line);line=word;if(lines.length>=maxLines)break;}
       else line=test;
     }
     if(line&&lines.length<maxLines)lines.push(line);
-    lines.forEach((v,i)=>x.fillText(v,px,py+i*lineHeight));
-    return lines.length;
+    lines.forEach((v,i)=>x.fillText(v,px,py+i*lineHeight));return lines.length;
   }
 })();
