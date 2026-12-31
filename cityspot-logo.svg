@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 230">
-<defs><linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071a3b"/><stop offset="1" stop-color="#163c70"/></linearGradient><linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff4141"/><stop offset="1" stop-color="#c90020"/></linearGradient></defs>
-<rect x="4" y="4" width="212" height="212" rx="48" fill="url(#navy)"/>
-<path d="M151 54a70 70 0 1 0 6 122" fill="none" stroke="#fff" stroke-width="23" stroke-linecap="round"/>
-<path d="M35 138c28 42 92 53 147 4" fill="none" stroke="url(#red)" stroke-width="16" stroke-linecap="round"/>
-<path d="M111 55c-20 0-36 16-36 36 0 27 36 67 36 67s36-40 36-67c0-20-16-36-36-36z" fill="url(#red)" stroke="#fff" stroke-width="5"/><circle cx="111" cy="91" r="11" fill="#fff"/>
-<text x="250" y="137" font-family="Arial,sans-serif" font-size="116" font-weight="900" letter-spacing="-5" fill="url(#navy)">City</text>
-<text x="462" y="137" font-family="Arial,sans-serif" font-size="116" font-weight="900" letter-spacing="-5" fill="url(#red)">Spot</text>
-<path d="M254 164h564" stroke="#e5e7eb" stroke-width="3"/>
-<text x="257" y="207" font-family="Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="7" fill="#10284e">YOUR CITY. YOUR NEWS.</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520"><defs><linearGradient id="r" x2="1" y2="1"><stop stop-color="#f0444b"/><stop offset="1" stop-color="#c9182b"/></linearGradient></defs><path fill="url(#r)" d="M360 20C257 20 175 102 175 205c0 87 112 204 185 245 73-41 185-158 185-245C545 102 463 20 360 20Z"/><path fill="#0b1e42" d="M360 20c103 0 185 82 185 185 0 87-112 204-185 245Z"/><path fill="#fff" stroke="#0b1e42" stroke-width="13" stroke-linejoin="round" d="m260 115 220-82 79 204-220 82Z"/><path fill="#e32932" d="m291 133 199-74 23 47-199 74Z"/><path fill="#0b1e42" d="m306 205 70-26 33 88-70 26Zm101-40 91-34 9 23-91 34Zm13 38 91-34 9 23-91 34Zm13 38 67-25 9 23-67 25Z"/><g fill="none" stroke="#0b1e42" stroke-width="13" stroke-linecap="round"><path d="M285 355q-28 34 0 68m150-68q28 34 0 68M260 340q-48 49 0 98m200-98q48 49 0 98"/></g><text x="360" y="500" text-anchor="middle" font-family="Arial,sans-serif" font-size="56" font-weight="900"><tspan fill="#e32932">CitySpot</tspan><tspan fill="#0b1e42"> News</tspan></text></svg>
