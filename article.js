@@ -3,6 +3,8 @@ const $=s=>document.querySelector(s);
 function dateText(v){const d=v?.toDate?v.toDate():v?.seconds?new Date(v.seconds*1000):null;return d?d.toLocaleString('te-IN',{dateStyle:'medium',timeStyle:'short'}):'తాజా వార్త'}
 function safeImage(v){const s=String(v||'');return /^https:\/\/[^\s"'<>]+$/i.test(s)||/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(s)?s:''}
 function showError(msg){$('#articleState').textContent=msg}
+function visitorKey(){let id=localStorage.getItem('cityspot-visitor-id');if(!id){id=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('cityspot-visitor-id',id)}return id}
+async function recordArticleView(id,fallback){try{const r=await fetch('/.netlify/functions/count-view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({newsId:id,visitorId:visitorKey()})});if(!r.ok)throw new Error('View counter unavailable');const data=await r.json();return Number(data.views)||0}catch(e){console.warn('CitySpot view count:',e);return Math.max(0,Number(fallback)||0)}}
 async function init(){
  const params=new URLSearchParams(location.search);const pathMatch=location.pathname.match(/^\\/news\\/([A-Za-z0-9_-]+)\\/?$/);const id=params.get('id')||pathMatch?.[1];
  if(!id||!/^[A-Za-z0-9_-]{5,150}$/.test(id)){showError('ఈ వార్త లింక్ సరైనది కాదు.');return}
@@ -11,6 +13,7 @@ async function init(){
   const db=firebase.firestore(),doc=await db.collection('news').doc(id).get();
   if(!doc.exists||doc.data().published!==true){showError('ఈ వార్త అందుబాటులో లేదు లేదా ఇంకా ప్రచురించబడలేదు.');return}
   const n={id,...doc.data()},title=String(n.title||'CitySpot News'),content=String(n.content||'');
+  n.views=await recordArticleView(id,n.views);
   document.title=title+' | CitySpot';
   const img=safeImage(n.imageData||n.imageUrl);
   $('meta[name="description"]').content=content.slice(0,155)||'మహబూబాబాద్ జిల్లా తాజా వార్తలు.';
@@ -19,7 +22,7 @@ async function init(){
   $('meta[property="og:description"]')?.setAttribute('content',content.slice(0,155));
   if(img){let ogImage=$('meta[property="og:image"]');if(!ogImage){ogImage=document.createElement('meta');ogImage.setAttribute('property','og:image');document.head.appendChild(ogImage)}ogImage.setAttribute('content',img)}
   $('#articleTitle').textContent=title;$('#articleCategory').textContent=n.category||'మహబూబాబాద్';
-  $('#articleMeta').textContent=dateText(n.createdAt)+' • '+String(n.location||'మహబూబాబాద్');
+  $('#articleMeta').textContent=dateText(n.createdAt)+' • '+String(n.location||'మహబూబాబాద్')+' • 👁 '+n.views.toLocaleString('en-IN')+' వీక్షణలు';
   $('#articleContent').textContent=content;
   if(img){$('#articleImage').src=img;$('#articleImage').alt=title;$('#articleImage').hidden=false}
   const publishedDate=n.createdAt?.toDate?n.createdAt.toDate():n.createdAt?.seconds?new Date(n.createdAt.seconds*1000):null;
