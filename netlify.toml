@@ -21,6 +21,6 @@
 
 [[redirects]]
   from = "/sitemap.xml"
-  to = "/.netlify/functions/render-public?mode=sitemap"
+  to = "/.netlify/functions/sitemap"
   status = 200
   force = true
