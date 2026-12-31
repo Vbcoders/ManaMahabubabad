@@ -47,10 +47,10 @@ export default async request=>{
     }
     if(compressed.length>450*1024)return reply(400,{error:'Could not compress this image enough for push notifications. Please choose another image.'});
     const objectPath='admin/'+newsId+'/'+Date.now()+'-'+randomUUID()+'.jpg';
-    const endpoint=supabaseUrl.replace(/\\/$/,'')+'/storage/v1/object/'+bucket+'/'+objectPath.split('/').map(encodeURIComponent).join('/');
+    const endpoint=supabaseUrl.replace(/\/$/,'')+'/storage/v1/object/'+bucket+'/'+objectPath.split('/').map(encodeURIComponent).join('/');
     const uploaded=await fetch(endpoint,{method:'POST',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'image/jpeg','x-upsert':'false'},body:compressed});
     if(!uploaded.ok){const detail=await uploaded.text();console.error('Supabase Storage upload error:',uploaded.status,detail);return reply(502,{error:'Supabase compressed image upload failed. Check the Supabase secret key and bucket settings.'})}
-    const imageUrl=supabaseUrl.replace(/\\/$/,'')+'/storage/v1/object/public/'+bucket+'/'+objectPath.split('/').map(encodeURIComponent).join('/');
+    const imageUrl=supabaseUrl.replace(/\/$/,'')+'/storage/v1/object/public/'+bucket+'/'+objectPath.split('/').map(encodeURIComponent).join('/');
     return reply(200,{imageUrl,compressedBytes:compressed.length,format:'jpeg'});
   }catch(error){console.error('upload-notification-image:',error);return reply(500,{error:error.message||'Image upload failed'})}
 };
