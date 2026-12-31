@@ -26,7 +26,7 @@ messaging.onBackgroundMessage(async payload=>{
   const image=d.imageUrl||n.image||'';
   const options={
     body,
-    icon:'/cityspot-icon.png?v=20261231-color',
+    icon:'/cityspot-notification.svg?v=20270101-brand',
     tag:d.notificationId||('cityspot-news-'+(d.newsId||Date.now())),
     renotify:true,
     timestamp:Date.now(),
