@@ -111,7 +111,7 @@ function renderHero(n){
   h.querySelector('h2').textContent=n.title||'';
   h.querySelector('p').textContent=(n.content||'').slice(0,240);
   h.querySelector('.meta').textContent=formatDate(n.createdAt)+' • '+(n.location||'మహబూబాబాద్')+' • '+viewLabel(n);
-  const openLink=h.querySelector('[data-open]');if(openLink){openLink.href='/news/'+encodeURIComponent(n.id||'');openLink.onclick=null;}
+  const openLink=h.querySelector('[data-open]');if(openLink){openLink.href='/article.html?id='+encodeURIComponent(n.id||'');openLink.onclick=null;}
   h.querySelector('[data-share]').onclick=()=>{currentNews=n;currentTitle=n.title||currentTitle;drawShare(n);openModal('shareModal')};
 }
 async function loadPublishedNews(){
