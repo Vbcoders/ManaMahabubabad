@@ -38,7 +38,7 @@ function card(n) {
   const place = esc(n.location || 'మహబూబాబాద్');
   const img = imageUrl(n.imageUrl);
   return '<article class="story news-card">' +
-    (img ? '<img class="story-image" src="' + esc(img) + '" alt="' + title + '" loading="lazy">' : '') +
+    (img ? '<div class="story-image" role="img" aria-label="' + title + '" style="background-image:url(&quot;' + esc(img) + '&quot;);background-size:cover;background-position:center"></div>' : '<div class="story-image" role="img" aria-label="' + title + '"></div>') +
     '<div class="story-content"><span class="tag">' + category + '</span><h3>' + title + '</h3>' +
     '<p>' + content + '</p><div class="meta">' + esc(dateText(n.createdAt)) + ' • ' + place + '</div>' +
     '<a class="text-link" href="' + articleUrl(n.id) + '">పూర్తి వార్త చదవండి →</a></div></article>';
