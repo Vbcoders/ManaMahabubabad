@@ -26,6 +26,7 @@
       wrap(x,n?.content||'మీ నగరానికి సంబంధించిన తాజా వార్తలు.',58,imageTop+imageHeight+65,964,49,3);
       const fy=H-245;x.fillStyle='#f1f4f8';x.fillRect(0,fy,W,245);x.fillStyle=RED;x.fillRect(58,fy+40,9,112);
       x.fillStyle=NAVY;x.font='800 27px Arial,sans-serif';x.fillText('READ FULL NEWS',90,fy+76);
+      x.fillStyle=NAVY;x.font='800 27px Arial,"Noto Sans Telugu",sans-serif';x.fillText('👁 '+Math.max(0,Number(n?.views)||0).toLocaleString('en-IN')+' వీక్షణలు',690,fy+76);
       x.font='600 27px Arial,sans-serif';wrap(x,storyUrl(n),90,fy+124,900,38,2);
       x.fillStyle=NAVY;x.font='800 24px Arial,sans-serif';x.fillText('CitySpot',58,H-28);
       x.fillStyle='#697080';x.font='22px Arial,sans-serif';x.fillText(' • '+new Date().toLocaleDateString('en-IN'),178,H-28);
