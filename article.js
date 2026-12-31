@@ -14,7 +14,7 @@ async function init(){
  if(preTitle&&preContent){
    const image=$('#articleImage');
    const views=await recordArticleView(id,0);
-   $('#articleMeta').textContent+=' • 👁 '+views.toLocaleString('en-IN')+' వీక్షణలు';
+   $('#articleMeta').textContent+=' • 👁 '+views.toLocaleString('en-IN')+' views';
    const n={id,title:preTitle,content:preContent,category:$('#articleCategory')?.textContent||'',imageUrl:image?.src||'',views};
    $('#shareArticle').onclick=()=>{if(typeof window.drawShare==='function')window.drawShare(n);$('#articleShareModal').classList.add('open')};
    $('#closeArticleShare').onclick=()=>$('#articleShareModal').classList.remove('open');
@@ -38,7 +38,7 @@ async function init(){
   $('meta[property="og:description"]')?.setAttribute('content',content.slice(0,155));
   if(img){let ogImage=$('meta[property="og:image"]');if(!ogImage){ogImage=document.createElement('meta');ogImage.setAttribute('property','og:image');document.head.appendChild(ogImage)}ogImage.setAttribute('content',img)}
   $('#articleTitle').textContent=title;$('#articleCategory').textContent=n.category||'మహబూబాబాద్';
-  $('#articleMeta').textContent=dateText(n.createdAt)+' • '+String(n.location||'మహబూబాబాద్')+' • 👁 '+n.views.toLocaleString('en-IN')+' వీక్షణలు';
+  $('#articleMeta').textContent=dateText(n.createdAt)+' • '+String(n.location||'మహబూబాబాద్')+' • 👁 '+n.views.toLocaleString('en-IN')+' views';
   $('#articleContent').textContent=content;
   if(img){$('#articleImage').src=img;$('#articleImage').alt=title;$('#articleImage').hidden=false}
   const publishedDate=n.createdAt?.toDate?n.createdAt.toDate():n.createdAt?.seconds?new Date(n.createdAt.seconds*1000):null;
