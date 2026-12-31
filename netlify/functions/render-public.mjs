@@ -107,15 +107,32 @@ async function sitemap(db) {
   return response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + base + urls + '</urlset>', 'application/xml; charset=utf-8');
 }
 export default async request => {
+  const url = new URL(request.url);
+  const mode = url.searchParams.get('mode') || 'home';
   try {
-    const url = new URL(request.url);
-    const mode = url.searchParams.get('mode') || 'home';
     const db = getAdmin().firestore();
     if (mode === 'sitemap') return await sitemap(db);
     if (mode === 'article') return await articlePage(db, url.searchParams.get('id') || '');
     return await homePage(db);
   } catch (error) {
     console.error('render-public:', error);
+    // Keep the existing site usable if the Firebase Admin credential is not
+    // configured or temporarily unavailable. Client-side Firebase rendering
+    // remains the fallback; server-rendered SEO content requires the secret.
+    const fallbackPath = mode === 'article' ? '/article.html' : '/index.html';
+    if (mode !== 'sitemap') {
+      try {
+        const fallback = await fetch(SITE + fallbackPath);
+        if (fallback.ok) return response(await fallback.text());
+      } catch (fallbackError) {
+        console.error('render-public fallback:', fallbackError);
+      }
+    }
+    if (mode === 'sitemap') {
+      const urls = ['', 'about.html', 'contact.html', 'editorial-policy.html', 'privacy-policy.html', 'terms.html']
+        .map(path => '<url><loc>' + esc(SITE + (path ? '/' + path : '/')) + '</loc></url>').join('');
+      return response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>', 'application/xml; charset=utf-8');
+    }
     return response('ManaMahabubabad is temporarily unable to load this page. Please try again shortly.', 'text/plain; charset=utf-8', 503);
   }
 };
