@@ -6,9 +6,10 @@ function showError(msg){const el=$('#articleState');el.hidden=false;el.textConte
 function visitorKey(){let id=localStorage.getItem('cityspot-visitor-id');if(!id){id=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('cityspot-visitor-id',id)}return id}
 async function recordArticleView(id,fallback){try{const r=await fetch('/.netlify/functions/count-view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({newsId:id,visitorId:visitorKey()})});if(!r.ok)throw new Error('View counter unavailable');const data=await r.json();return Number(data.views)||0}catch(e){console.warn('CitySpot view count:',e);return Math.max(0,Number(fallback)||0)}}
 async function init(){
- const params=new URLSearchParams(location.search);const pathMatch=location.pathname.match(/^\\/news\\/([A-Za-z0-9_-]+)\\/?$/);const id=params.get('id')||pathMatch?.[1];
+ const params=new URLSearchParams(location.search);
+ const pathMatch=location.pathname.match(/^\/news\/([A-Za-z0-9_-]+)\/?$/);
+ const id=params.get('id')||pathMatch?.[1];
  if(!id||!/^[A-Za-z0-9_-]{5,150}$/.test(id)){showError('ఈ వార్త లింక్ సరైనది కాదు.');return}
- // /news/:id is server-rendered; avoid a second Firestore request.
  const preTitle=$('#articleTitle')?.textContent?.trim(),preContent=$('#articleContent')?.textContent?.trim();
  if(preTitle&&preContent){
    const image=$('#articleImage');
@@ -19,7 +20,7 @@ async function init(){
    $('#closeArticleShare').onclick=()=>$('#articleShareModal').classList.remove('open');
    $('#articleShareModal').addEventListener('click',e=>{if(e.target.id==='articleShareModal')e.currentTarget.classList.remove('open')});
    $('#downloadArticleShare').onclick=()=>{const c=$('#shareCanvas'),a=document.createElement('a');a.download='CitySpot-News.png';a.href=c.toDataURL('image/png');a.click()};
-   $('#nativeArticleShare').onclick=async()=>{const c=$('#shareCanvas'),url=location.href;if(!navigator.share){try{await navigator.clipboard.writeText(url)}catch(e){}return}c.toBlob(async blob=>{try{const file=new File([blob],'CitySpot-News.png',{type:'image/png'});const data={title:preTitle,text:preTitle+'\\n\\nCitySpot\\n'+url,files:[file]};if(navigator.canShare&&!navigator.canShare({files:[file]}))delete data.files;await navigator.share(data)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}},'image/png')};
+   $('#nativeArticleShare').onclick=async()=>{const c=$('#shareCanvas'),url=location.href;if(!navigator.share){try{await navigator.clipboard.writeText(url)}catch(e){}return}c.toBlob(async blob=>{try{const file=new File([blob],'CitySpot-News.png',{type:'image/png'});const data={title:preTitle,text:preTitle+'\n\nCitySpot\n'+url,files:[file]};if(navigator.canShare&&!navigator.canShare({files:[file]}))delete data.files;await navigator.share(data)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}},'image/png')};
    return;
  }
  try{
@@ -50,8 +51,6 @@ async function init(){
   $('#articleShareModal').addEventListener('click',e=>{if(e.target.id==='articleShareModal')e.currentTarget.classList.remove('open')});
   $('#downloadArticleShare').onclick=()=>{const c=$('#shareCanvas'),a=document.createElement('a');a.download='CitySpot-News.png';a.href=c.toDataURL('image/png');a.click()};
   $('#nativeArticleShare').onclick=async()=>{const c=$('#shareCanvas'),url=location.href;if(!navigator.share){try{await navigator.clipboard.writeText(url);$('#nativeArticleShare').textContent='లింక్ కాపీ అయింది'}catch(e){}return}c.toBlob(async blob=>{try{const file=new File([blob],'CitySpot-News.png',{type:'image/png'});const data={title:String(n.title||'CitySpot News')+'\n\nCitySpot\n'+url,text:String(n.title||'CitySpot News')+'\n\nCitySpot\n'+url,files:[file]};if(navigator.canShare&&!navigator.canShare({files:[file]}))delete data.files;await navigator.share(data)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}},'image/png')};
-  // Keep the article page independent from optional related-news queries.
-
  }catch(e){console.error('CitySpot article load failed:',e);showError(e.message==='News request timed out'?'వార్త లోడ్ కావడానికి ఎక్కువ సమయం పడుతోంది. ఇంటర్నెట్ కనెక్షన్‌ను పరిశీలించి మళ్లీ ప్రయత్నించండి.':'వార్తను లోడ్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.')}
 }
 document.addEventListener('DOMContentLoaded',init);
