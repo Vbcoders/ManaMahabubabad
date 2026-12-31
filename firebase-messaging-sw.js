@@ -22,13 +22,13 @@ self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 messaging.onBackgroundMessage(async payload=>{
   const d=payload?.data||{};
   const n=payload?.notification||{};
-  const title=d.title||n.title||'Latest News';
+  const title=d.title||n.title||'CitySpot News';
   const body=d.body||n.body||'కొత్త వార్త వచ్చింది.';
   const image=d.imageUrl||n.image||'';
   const options={
     body,
-    icon:'/notification-icon.svg?v=20261231-news',
-    badge:'/notification-icon.svg?v=20261231-news',
+    icon:'/cityspot-icon.svg?v=20261231-cityspot',
+    badge:'/cityspot-icon.svg?v=20261231-cityspot',
     tag:d.notificationId||('news-'+(d.newsId||Date.now())),
     renotify:true,
     data:{url:d.url||'./',newsId:d.newsId||''}
