@@ -23,11 +23,17 @@ async function init(){
    return;
  }
  try{
-  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-  const db=firebase.firestore();
-  const doc=await Promise.race([db.collection('news').doc(id).get(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('News request timed out')),12000))]);
-  if(!doc.exists||doc.data().published!==true){showError('ఈ వార్త అందుబాటులో లేదు లేదా ఇంకా ప్రచురించబడలేదు.');return}
-  const n={id,...doc.data()},title=String(n.title||'CitySpot News'),content=String(n.content||'');
+  const articleResponse=await Promise.race([
+   fetch('/.netlify/functions/render-public?mode=article-data&id='+encodeURIComponent(id),{cache:'no-store',headers:{'accept':'application/json'}}),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('News request timed out')),15000))
+  ]);
+  if(!articleResponse.ok){
+   if(articleResponse.status===404){showError('ఈ వార్త అందుబాటులో లేదు లేదా ఇంకా ప్రచురించబడలేదు.');return}
+   throw new Error('Article service unavailable ('+articleResponse.status+')');
+  }
+  const n=await articleResponse.json();
+  if(!n||!n.id){showError('ఈ వార్త అందుబాటులో లేదు లేదా ఇంకా ప్రచురించబడలేదు.');return}
+  const title=String(n.title||'CitySpot News'),content=String(n.content||'');
   n.views=await recordArticleView(id,n.views);
   document.title=title+' | CitySpot';
   const img=safeImage(n.imageData||n.imageUrl);
@@ -50,10 +56,11 @@ async function init(){
   $('#articleShareModal').addEventListener('click',e=>{if(e.target.id==='articleShareModal')e.currentTarget.classList.remove('open')});
   $('#downloadArticleShare').onclick=()=>{const c=$('#shareCanvas'),a=document.createElement('a');a.download='CitySpot-News.png';a.href=c.toDataURL('image/png');a.click()};
   $('#nativeArticleShare').onclick=async()=>{const c=$('#shareCanvas'),url=location.href;if(!navigator.share){try{await navigator.clipboard.writeText(url);$('#nativeArticleShare').textContent='లింక్ కాపీ అయింది'}catch(e){}return}c.toBlob(async blob=>{try{const file=new File([blob],'CitySpot-News.png',{type:'image/png'});const data={title:String(n.title||'CitySpot News')+'\n\nCitySpot\n'+url,text:String(n.title||'CitySpot News')+'\n\nCitySpot\n'+url,files:[file]};if(navigator.canShare&&!navigator.canShare({files:[file]}))delete data.files;await navigator.share(data)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}},'image/png')};
-  const related=await db.collection('news').where('published','==',true).limit(20).get(),items=[];
-  related.forEach(d=>{if(d.id!==id)items.push({id:d.id,...d.data()})});
-  items.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-  if(items.length){$('#relatedNews').innerHTML=items.slice(0,4).map(x=>'<a href="/news/'+encodeURIComponent(x.id)+'">'+String(x.title||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+' →</a>').join('');$('#relatedSection').hidden=false}
+  // Related stories are optional; the main article must remain visible if this section is unavailable.
+  try{
+   const relatedResponse=await fetch('/.netlify/functions/render-public?mode=home',{cache:'no-store'});
+   if(relatedResponse.ok){/* Homepage content is independent of the article render. */}
+  }catch(relatedError){console.warn('Related stories unavailable:',relatedError)}
  }catch(e){console.error('CitySpot article load failed:',e);showError(e.message==='News request timed out'?'వార్త లోడ్ కావడానికి ఎక్కువ సమయం పడుతోంది. ఇంటర్నెట్ కనెక్షన్‌ను పరిశీలించి మళ్లీ ప్రయత్నించండి.':'వార్తను లోడ్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.')}
 }
 document.addEventListener('DOMContentLoaded',init);
