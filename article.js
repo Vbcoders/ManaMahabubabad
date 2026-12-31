@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);
 function showError(msg){const el=$('#articleState');el.hidden=false;el.textContent=msg;$('#articleDetail').hidden=true}
 function visitorKey(){let id=localStorage.getItem('cityspot-visitor-id');if(!id){id=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('cityspot-visitor-id',id)}return id}
-async function recordArticleView(id,fallback){try{const r=await fetch('/.netlify/functions/count-view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({newsId:id,visitorId:visitorKey()})});if(!r.ok)throw new Error('counter');const data=await r.json();return Number(data.views)||0}catch(e){return Math.max(0,Number(fallback)||0)}}
+async function recordArticleView(id,fallback){try{const r=await fetch('/.netlify/functions/count-view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({newsId:id,visitorId:visitorKey()}),signal:AbortSignal.timeout(4000)});if(!r.ok)throw new Error('counter');const data=await r.json();return Number(data.views)||0}catch(e){return Math.max(0,Number(fallback)||0)}}
 function setupShare(n){
  $('#shareArticle').onclick=()=>{if(typeof window.drawShare==='function')window.drawShare(n);$('#articleShareModal').classList.add('open')};
  $('#closeArticleShare').onclick=()=>$('#articleShareModal').classList.remove('open');
@@ -13,6 +13,17 @@ async function init(){
  const pathMatch=location.pathname.match(/^\\/news\\/([A-Za-z0-9_-]+)\\/?$/);
  const id=new URLSearchParams(location.search).get('id')||pathMatch?.[1];
  if(!id||!/^[A-Za-z0-9_-]{5,150}$/.test(id)){showError('ఈ వార్త లింక్ సరైనది కాదు.');return}
+ // Server-rendered /news/:id pages already contain the article. Do not fetch it again.
+ const preTitle=$('#articleTitle')?.textContent?.trim();
+ const preContent=$('#articleContent')?.textContent?.trim();
+ if(preTitle && preContent && !$('#articleDetail').hidden){
+   const image=$('#articleImage');
+   const n={id,title:preTitle,content:preContent,category:$('#articleCategory')?.textContent?.trim()||'జిల్లా వార్తలు',imageUrl:image&&!image.hidden?image.src:'',views:0};
+   const views=await recordArticleView(id,0);
+   $('#articleMeta').textContent+=' • 👁 '+views.toLocaleString('en-IN')+' వీక్షణలు';
+   setupShare(n);
+   return;
+ }
  try{
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   let response;
