@@ -115,3 +115,16 @@ body.dark .subscribe{background:#211c1a}
 /* Telugu auto-translation controls in reporter news form */
 .translate-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-3px 0 16px}.translate-btn{border-color:#8f171d;color:#8f171d;font-weight:800}.translate-btn:disabled{opacity:.6;cursor:wait}.translate-tools .meta{margin:0;line-height:1.5}
 body.dark .translate-btn{color:#fca5a5;border-color:#8f171d}
+
+
+/* Sticky CitySpot site chrome — shared by every public page */
+.top-strip{position:sticky;top:0;z-index:1200}
+.masthead{position:sticky;top:32px;z-index:1190;background:var(--paper);box-shadow:0 5px 12px rgba(20,20,20,.035)}
+.nav,.info-nav{position:sticky;top:136px;z-index:1180;background:var(--paper);box-shadow:0 5px 12px rgba(20,20,20,.045)}
+.info-nav{padding-top:10px;padding-bottom:10px}
+#home,#latest,#district,#politics,#education,#jobs,#events,.info-wrap,.article-shell{scroll-margin-top:190px}
+@media(max-width:500px){
+  .masthead{top:32px;min-height:76px}
+  .nav,.info-nav{top:108px}
+  .info-nav{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
+}
