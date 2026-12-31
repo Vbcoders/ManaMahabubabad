@@ -1,15 +1,15 @@
 {
-  "name": "Independent News",
-  "short_name": "News",
-  "description": "మహబూబాబాద్ జిల్లా తాజా వార్తలు",
+  "name": "CitySpot Telugu News",
+  "short_name": "CitySpot",
+  "description": "మీ నగరం.. మీ వార్తలు.. తాజా తెలుగు వార్తలు.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#4c5669",
-  "theme_color": "#4c5669",
+  "background_color": "#0b1e42",
+  "theme_color": "#0b1e42",
   "icons": [
     {
-      "src": "/notification-icon.svg?v=20261231-news",
+      "src": "/cityspot-icon.svg?v=20261231-cityspot",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
