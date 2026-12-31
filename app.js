@@ -96,7 +96,7 @@ function renderPublic(rows){
   if(featuredEl){featuredEl.hidden=!featured.length;featuredEl.innerHTML=featured.map(n=>newsCardMarkup(n,true)).join('');bindNewsCards(featuredEl,featured);}
   const picks=$('#sidebarPicks');
   if(picks){picks.innerHTML=rows.slice(0,5).map((n,i)=>'<button class="pick-link" type="button" data-pick="'+i+'"><span>'+(i+1)+'</span>'+safe(n.title||'')+'</button>').join('');const widget=picks.closest('.widget');if(widget)widget.hidden=!rows.length;}
-  if(picks)picks.querySelectorAll('[data-pick]').forEach((b,i)=>b.addEventListener('click',()=>{if(rows[i]?.id)location.href='/article.html?id='+encodeURIComponent(rows[i].id)}));
+  if(picks)picks.querySelectorAll('[data-pick]').forEach((b,i)=>b.addEventListener('click',()=>{if(rows[i]?.id)location.href='/news/'+encodeURIComponent(rows[i].id)}));
   const category=n=>String(n.category||'').trim().toLowerCase();
   renderCategoryFeed('politicsNews',rows.filter(n=>['రాజకీయాలు','politics'].includes(category(n))),'ఇంకా రాజకీయ వార్తలు ప్రచురించలేదు.');
   renderCategoryFeed('educationNews',rows.filter(n=>['విద్య','education'].includes(category(n))),'ఇంకా విద్యా వార్తలు ప్రచురించలేదు.');
@@ -111,7 +111,7 @@ function renderHero(n){
   h.querySelector('h2').textContent=n.title||'';
   h.querySelector('p').textContent=(n.content||'').slice(0,240);
   h.querySelector('.meta').textContent=formatDate(n.createdAt)+' • '+(n.location||'మహబూబాబాద్')+' • '+viewLabel(n);
-  const openLink=h.querySelector('[data-open]');if(openLink){openLink.href='/article.html?id='+encodeURIComponent(n.id||'');openLink.onclick=null;}
+  const openLink=h.querySelector('[data-open]');if(openLink){openLink.href='/news/'+encodeURIComponent(n.id||'');openLink.onclick=null;}
   h.querySelector('[data-share]').onclick=()=>{currentNews=n;currentTitle=n.title||currentTitle;drawShare(n);openModal('shareModal')};
 }
 async function loadPublishedNews(){
@@ -135,7 +135,7 @@ function drawShare(n){const c=$('#shareCanvas');if(!c)return;const x=c.getContex
 function shareText(x,n){x.fillStyle='#222';x.font='400 28px Arial';wrap(x,n.content||'మహబూబాబాద్ తాజా వార్తలు',55,990,970,42,6);x.fillStyle='#777';x.font='22px Arial';x.fillText('CitySpot • '+new Date().toLocaleDateString('en-IN'),55,1280);x.fillText(location.href,55,1320)}
 function wrap(x,t,px,py,max,lh,lines){const words=String(t).split(/\s+/),out=[];let line='';for(const w of words){const test=line?line+' '+w:w;if(x.measureText(test).width>max&&line){out.push(line);line=w;if(out.length===lines)break}else line=test}if(line&&out.length<lines)out.push(line);out.forEach((v,i)=>x.fillText(v,px,py+i*lh))}
 function downloadShare(){const c=$('#shareCanvas');if(!c)return;const a=document.createElement('a');a.download='CitySpot-News.png';a.href=c.toDataURL('image/png');a.click()}
-async function nativeShare(){const c=$('#shareCanvas');if(!c)return;if(!navigator.share){return copyLink()}const url=currentNews?.id?location.origin+'/article.html?id='+encodeURIComponent(currentNews.id):location.href;c.toBlob(async b=>{try{const file=new File([b],'CitySpot-News.png',{type:'image/png'});const shareCaption=String(currentNews?.title||currentTitle||'CitySpot News')+'\n\nCitySpot\n'+url;const data={title:String(currentNews?.title||currentTitle||'CitySpot News'),text:shareCaption,files:[file]};if(navigator.canShare&&!navigator.canShare({files:[file]})){delete data.files}await navigator.share(data)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}},'image/png')}
+async function nativeShare(){const c=$('#shareCanvas');if(!c)return;if(!navigator.share){return copyLink()}const url=currentNews?.id?location.origin+'/news/'+encodeURIComponent(currentNews.id):location.href;c.toBlob(async b=>{try{const file=new File([b],'CitySpot-News.png',{type:'image/png'});const shareCaption=String(currentNews?.title||currentTitle||'CitySpot News')+'\n\nCitySpot\n'+url;const data={title:String(currentNews?.title||currentTitle||'CitySpot News'),text:shareCaption,files:[file]};if(navigator.canShare&&!navigator.canShare({files:[file]})){delete data.files}await navigator.share(data)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}},'image/png')}
 async function copyLink(){try{await navigator.clipboard.writeText(location.href);toast('News link copied')}catch(e){toast('Copy failed')}}
 window.addEventListener('error',e=>console.error('CitySpot error:',e.error||e.message));
 document.addEventListener('DOMContentLoaded',()=>{setupUI();initFirebase()});
