@@ -12,8 +12,8 @@
    const r=await navigator.serviceWorker.ready,image=d.imageUrl||n.image||'';
    const options={
     body:String(n.body||d.body||'కొత్త వార్త వచ్చింది.').replace(/\s+/g,' ').slice(0,115),
-    icon:'/cityspot-icon.png?v=20261231-png',
-    badge:'/cityspot-icon.png?v=20261231-png',
+    icon:'/cityspot-notification.png?v=20261231-mono',
+    badge:'/cityspot-notification.png?v=20261231-mono',
     tag:'cityspot-news-'+(d.newsId||Date.now()),
     renotify:true,
     timestamp:Date.now(),
