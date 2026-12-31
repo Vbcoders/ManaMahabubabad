@@ -8,6 +8,20 @@ async function recordArticleView(id,fallback){try{const r=await fetch('/.netlify
 async function init(){
  const params=new URLSearchParams(location.search);const pathMatch=location.pathname.match(/^\\/news\\/([A-Za-z0-9_-]+)\\/?$/);const id=params.get('id')||pathMatch?.[1];
  if(!id||!/^[A-Za-z0-9_-]{5,150}$/.test(id)){showError('ఈ వార్త లింక్ సరైనది కాదు.');return}
+ // /news/:id is server-rendered; avoid a second Firestore request.
+ const preTitle=$('#articleTitle')?.textContent?.trim(),preContent=$('#articleContent')?.textContent?.trim();
+ if(preTitle&&preContent){
+   const image=$('#articleImage');
+   const views=await recordArticleView(id,0);
+   $('#articleMeta').textContent+=' • 👁 '+views.toLocaleString('en-IN')+' వీక్షణలు';
+   const n={id,title:preTitle,content:preContent,category:$('#articleCategory')?.textContent||'',imageUrl:image?.src||'',views};
+   $('#shareArticle').onclick=()=>{if(typeof window.drawShare==='function')window.drawShare(n);$('#articleShareModal').classList.add('open')};
+   $('#closeArticleShare').onclick=()=>$('#articleShareModal').classList.remove('open');
+   $('#articleShareModal').addEventListener('click',e=>{if(e.target.id==='articleShareModal')e.currentTarget.classList.remove('open')});
+   $('#downloadArticleShare').onclick=()=>{const c=$('#shareCanvas'),a=document.createElement('a');a.download='CitySpot-News.png';a.href=c.toDataURL('image/png');a.click()};
+   $('#nativeArticleShare').onclick=async()=>{const c=$('#shareCanvas'),url=location.href;if(!navigator.share){try{await navigator.clipboard.writeText(url)}catch(e){}return}c.toBlob(async blob=>{try{const file=new File([blob],'CitySpot-News.png',{type:'image/png'});const data={title:preTitle,text:preTitle+'\\n\\nCitySpot\\n'+url,files:[file]};if(navigator.canShare&&!navigator.canShare({files:[file]}))delete data.files;await navigator.share(data)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}},'image/png')};
+   return;
+ }
  try{
   if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
   const db=firebase.firestore();
