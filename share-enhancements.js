@@ -1,4 +1,4 @@
-/* CitySpot — 9:16 share poster, fitted Telugu text and compact cream footer */
+/* CitySpot — 9:16 share poster; article details flow directly below news content */
 (function(){
   const W=1080,H=1920,NAVY='#071d46',RED='#e51d35',INK='#102653',CREAM='#f4f1ea',MUTED='#5d6470';
   function makeLines(ctx,value,maxWidth,maxLines){
@@ -12,7 +12,6 @@
       }else line=test;
     }
     if(line&&lines.length<maxLines)lines.push(line);
-    if(line&&lines.length===maxLines&&words.length>0)lines[lines.length-1]=lines[lines.length-1].replace(/[.…]+$/,'')+'…';
     return lines;
   }
   function paintLines(ctx,lines,x,y,lineHeight){
@@ -27,6 +26,7 @@
     try{await document.fonts.ready}catch(e){}
     ctx.fillStyle=CREAM;ctx.fillRect(0,0,W,H);
 
+    // CitySpot brand header
     const headerH=142;
     ctx.fillStyle=NAVY;ctx.fillRect(0,0,W,headerH);
     const mark=new Image();mark.src='/cityspot-emblem.svg?v=20270101-brand';
@@ -47,11 +47,10 @@
       const title=String(n?.title||'తాజా వార్తలు').replace(/\s+/g,' ').trim();
       const summary=String(n?.content||'మీ నగరానికి సంబంధించిన తాజా వార్తలు.').replace(/\s+/g,' ').trim();
       const panelY=photoY+photoH;
-      const footerY=1600;
-      ctx.fillStyle=CREAM;ctx.fillRect(0,panelY,W,footerY-panelY);
-      ctx.fillStyle=RED;ctx.fillRect(52,panelY+28,76,6);
+      ctx.fillStyle=CREAM;ctx.fillRect(0,panelY,W,H-panelY);
 
-      // Limit headline to a measured area and reserve the remaining height for summary.
+      // Headline and description, wrapped within the poster width.
+      ctx.fillStyle=RED;ctx.fillRect(52,panelY+28,76,6);
       ctx.fillStyle=INK;ctx.font='900 52px "Noto Sans Telugu",Arial,sans-serif';
       const titleLines=makeLines(ctx,title,972,4);
       const titleTop=panelY+103,titleLineHeight=62;
@@ -59,23 +58,24 @@
 
       const summaryTop=titleTop+titleLines.length*titleLineHeight+24;
       const summaryLineHeight=42;
-      const summaryRoom=footerY-summaryTop-38;
-      const summaryMax=Math.max(1,Math.min(6,Math.floor(summaryRoom/summaryLineHeight)));
+      const summaryMax=Math.max(1,Math.min(7,Math.floor((H-summaryTop-300)/summaryLineHeight)));
       ctx.fillStyle='#303846';ctx.font='600 28px "Noto Sans Telugu",Arial,sans-serif';
       const summaryLines=makeLines(ctx,summary,964,summaryMax);
       paintLines(ctx,summaryLines,58,summaryTop,summaryLineHeight);
 
-      // Compact cream footer with only a fine separator.
-      ctx.fillStyle=CREAM;ctx.fillRect(0,footerY,W,H-footerY);
-      ctx.fillStyle=RED;ctx.fillRect(0,footerY, W,3);
-      ctx.fillStyle=RED;ctx.beginPath();ctx.roundRect(48,footerY+34,470,76,38);ctx.fill();
-      ctx.fillStyle='#fff';ctx.font='900 29px Arial,sans-serif';ctx.fillText('››  READ FULL NEWS',78,footerY+83);
+      // No lower border or separate footer panel. All details follow the news text.
+      const detailsTop=summaryTop+summaryLines.length*summaryLineHeight+42;
+      ctx.fillStyle=RED;ctx.beginPath();ctx.roundRect(48,detailsTop,470,76,38);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='900 29px Arial,sans-serif';
+      ctx.fillText('››  READ FULL NEWS',78,detailsTop+49);
       ctx.fillStyle=INK;ctx.font='800 27px Arial,sans-serif';
-      ctx.fillText(Math.max(0,Number(n?.views)||0).toLocaleString('en-IN')+' views',580,footerY+82);
+      ctx.fillText(Math.max(0,Number(n?.views)||0).toLocaleString('en-IN')+' views',580,detailsTop+48);
+
       ctx.fillStyle=MUTED;ctx.font='600 23px Arial,sans-serif';
-      ctx.fillText('CITYSPOT  •  '+(location.host||'CitySpot'),52,footerY+166);
-      ctx.textAlign='right';ctx.fillText(new Date().toLocaleDateString('en-IN'),1028,footerY+166);ctx.textAlign='left';
-      ctx.fillStyle='#d6d0c4';ctx.fillRect(52,H-42,976,1);
+      ctx.fillText('CITYSPOT  •  '+(location.host||'CitySpot'),52,detailsTop+128);
+      ctx.textAlign='right';
+      ctx.fillText(new Date().toLocaleDateString('en-IN'),1028,detailsTop+128);
+      ctx.textAlign='left';
     }
 
     const image=String(n?.imageData||n?.imageUrl||'');
