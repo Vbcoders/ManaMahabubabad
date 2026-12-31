@@ -20,20 +20,23 @@ self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 
 messaging.onBackgroundMessage(async payload=>{
-  const d=payload?.data||{};
-  const n=payload?.notification||{};
-  const title=d.title||n.title||'CitySpot News';
-  const body=d.body||n.body||'కొత్త వార్త వచ్చింది.';
+  const d=payload?.data||{},n=payload?.notification||{};
+  const title=String(d.title||n.title||'CitySpot News').slice(0,90);
+  const body=String(d.body||n.body||'కొత్త వార్త వచ్చింది.').replace(/\s+/g,' ').slice(0,115);
   const image=d.imageUrl||n.image||'';
   const options={
     body,
     icon:'/cityspot-icon.svg?v=20261231-cityspot',
     badge:'/cityspot-icon.svg?v=20261231-cityspot',
-    tag:d.notificationId||('news-'+(d.newsId||Date.now())),
+    tag:d.notificationId||('cityspot-news-'+(d.newsId||Date.now())),
     renotify:true,
-    data:{url:d.url||'./',newsId:d.newsId||''}
+    timestamp:Date.now(),
+    dir:'auto',
+    lang:'te',
+    data:{url:d.url||'./',newsId:d.newsId||''},
+    actions:[{action:'open-news',title:'వార్త చదవండి'}]
   };
-  if(image && /^https:\/\//i.test(image)) options.image=image;
+  if(image&&/^https:\/\//i.test(image))options.image=image;
   await self.registration.showNotification(title,options);
 });
 
