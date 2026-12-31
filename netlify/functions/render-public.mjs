@@ -22,7 +22,7 @@ const dateText = value => {
   return d ? new Intl.DateTimeFormat('te-IN', {dateStyle:'medium'}).format(d) : 'తాజా వార్త';
 };
 const imageUrl = value => /^https:\/\/[^\s"'<>]+$/i.test(String(value || '')) ? String(value) : '';
-const articleUrl = id => SITE + '/news/' + encodeURIComponent(id);
+const articleUrl = id => SITE + '/article.html?id=' + encodeURIComponent(id);
 const response = (body, type='text/html; charset=utf-8', status=200) =>
   new Response(body, {status, headers:{'content-type':type,'cache-control':'public, max-age=60, s-maxage=300'}});
 async function publishedNews(db) {
