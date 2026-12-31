@@ -60,7 +60,7 @@ export default async request=>{
     const user=await a.auth().verifyIdToken(authHeader.slice(7));
     const allowed=(process.env.PUSH_ADMIN_EMAIL||'vikasvikas3339@gmail.com').toLowerCase();
     if((user.email||'').toLowerCase()!==allowed)return reply(403,{error:'This account is not allowed to send notifications'});
-    const input=await request.json(),newsId=String(input.newsId||'').trim(),title=String(input.title||'').trim().slice(0,120),body=String(input.body||'').trim().slice(0,180);
+    const input=await request.json(),newsId=String(input.newsId||'').trim(),title=String(input.title||'').trim().slice(0,90),body=String(input.body||'').replace(/\\s+/g,' ').trim().slice(0,115);
     if(!/^[A-Za-z0-9_-]{1,120}$/.test(newsId))return reply(400,{error:'A valid news story is required'});
     if(!title||!body)return reply(400,{error:'Notification title and message are required'});
     const db=a.firestore();let imageUrl=String(input.imageUrl||'').trim();
