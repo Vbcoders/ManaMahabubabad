@@ -8,7 +8,7 @@ function safe(s){return String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'
 function dateValue(v){return v?.toDate?v.toDate():v?.seconds?new Date(v.seconds*1000):null}
 function formatDate(v){const d=dateValue(v);return d?d.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'ఇప్పుడే'}
 function imageOf(n){return n?.imageData||n?.imageUrl||''}
-function viewLabel(n){return '👁 '+Math.max(0,Number(n?.views)||0).toLocaleString('en-IN')+' వీక్షణలు'}
+function viewLabel(n){return '👁 '+Math.max(0,Number(n?.views)||0).toLocaleString('en-IN')+' views'}
 function loadScript(src){return new Promise((ok,bad)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>bad(new Error('Firebase SDK failed'));document.head.appendChild(s)})}
 async function initFirebase(){try{await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js');await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js');if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();firebaseReady=true;auth.onAuthStateChanged(u=>{if(u){localStorage.setItem('mm-auth-state','signed-in');addDashboardButton(u)}else{localStorage.removeItem('mm-auth-state');$('#dashboardBtn')?.remove()}});loadPublishedNews()}catch(e){console.error(e);toast('Firebase connection failed. Please refresh.')}}
 function applyTheme(){document.body.classList.toggle('dark',localStorage.getItem('mm-dark')==='true');const b=$('#themeBtn');if(b)b.textContent=document.body.classList.contains('dark')?'☀️':'🌙'}
