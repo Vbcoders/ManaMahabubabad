@@ -33,10 +33,10 @@ async function compressForPush(input){
 async function uploadPushImage(bytes,newsId,secret,folder='news'){
   const compressed=await compressForPush(bytes);
   const path=folder+'/'+newsId+'/push-'+Date.now()+'-'+randomUUID()+'.jpg';
-  const endpoint=supabaseUrl.replace(/\\/$/,'')+'/storage/v1/object/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
+  const endpoint=supabaseUrl.replace(/\/$/,'')+'/storage/v1/object/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
   const uploaded=await fetch(endpoint,{method:'POST',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'image/jpeg','x-upsert':'false'},body:compressed});
   if(!uploaded.ok){const detail=await uploaded.text();console.error('Supabase notification image upload error:',uploaded.status,detail);throw new Error('Could not upload the compressed notification image. Check Supabase Storage settings.');}
-  return supabaseUrl.replace(/\\/$/,'')+'/storage/v1/object/public/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
+  return supabaseUrl.replace(/\/$/,'')+'/storage/v1/object/public/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
 }
 async function downloadNewsImage(url){
   const parsed=new URL(url);
