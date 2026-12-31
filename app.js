@@ -72,8 +72,8 @@ function safeNewsImage(value){
 }
 function newsCardMarkup(n,compact=false){
   const img=safeNewsImage(imageOf(n)),title=safe(n.title||''),category=safe(n.category||'జిల్లా వార్తలు'),date=formatDate(n.createdAt),place=safe(n.location||'మహబూబాబాద్'),views=viewLabel(n);
-  if(compact)return '<article class="mini-card news-card"><div class="mini-image" style="background-image:'+(img?"url('"+safe(img)+"')":'linear-gradient(135deg,#eee5d9,#d9c8b8)')+'"></div><div><span class="tag">'+category+'</span><h3>'+title+'</h3><div class="meta">'+date+' • '+place+' • '+views+'</div><a class="text-link" href="/news/'+encodeURIComponent(n.id)+'">పూర్తి వార్త →</a></div></article>';
-  return '<article class="story news-card"><div class="story-image" style="background-image:'+(img?"url('"+safe(img)+"')":'linear-gradient(135deg,#eee5d9,#d9c8b8)')+'" role="img" aria-label="'+title+'"></div><div class="story-content"><span class="tag">'+category+'</span><h3>'+title+'</h3><p>'+safe((n.content||'').slice(0,220))+'</p><div class="meta">'+date+' • '+place+' • '+views+'</div><a class="text-link" href="/news/'+encodeURIComponent(n.id)+'">పూర్తి వార్త చదవండి →</a></div></article>';
+  if(compact)return '<article class="mini-card news-card"><div class="mini-image" style="background-image:'+(img?"url('"+safe(img)+"')":'linear-gradient(135deg,#eee5d9,#d9c8b8)')+'"></div><div><span class="tag">'+category+'</span><h3>'+title+'</h3><div class="meta">'+date+' • '+place+' • '+views+'</div><a class="text-link" href="/article.html?id='+encodeURIComponent(n.id)+'">పూర్తి వార్త →</a></div></article>';
+  return '<article class="story news-card"><div class="story-image" style="background-image:'+(img?"url('"+safe(img)+"')":'linear-gradient(135deg,#eee5d9,#d9c8b8)')+'" role="img" aria-label="'+title+'"></div><div class="story-content"><span class="tag">'+category+'</span><h3>'+title+'</h3><p>'+safe((n.content||'').slice(0,220))+'</p><div class="meta">'+date+' • '+place+' • '+views+'</div><a class="text-link" href="/article.html?id='+encodeURIComponent(n.id)+'">పూర్తి వార్త చదవండి →</a></div></article>';
 }
 function bindNewsCards(){}
 
@@ -96,7 +96,7 @@ function renderPublic(rows){
   if(featuredEl){featuredEl.hidden=!featured.length;featuredEl.innerHTML=featured.map(n=>newsCardMarkup(n,true)).join('');bindNewsCards(featuredEl,featured);}
   const picks=$('#sidebarPicks');
   if(picks){picks.innerHTML=rows.slice(0,5).map((n,i)=>'<button class="pick-link" type="button" data-pick="'+i+'"><span>'+(i+1)+'</span>'+safe(n.title||'')+'</button>').join('');const widget=picks.closest('.widget');if(widget)widget.hidden=!rows.length;}
-  if(picks)picks.querySelectorAll('[data-pick]').forEach((b,i)=>b.addEventListener('click',()=>{if(rows[i]?.id)location.href='/news/'+encodeURIComponent(rows[i].id)}));
+  if(picks)picks.querySelectorAll('[data-pick]').forEach((b,i)=>b.addEventListener('click',()=>{if(rows[i]?.id)location.href='/article.html?id='+encodeURIComponent(rows[i].id)}));
   const category=n=>String(n.category||'').trim().toLowerCase();
   renderCategoryFeed('politicsNews',rows.filter(n=>['రాజకీయాలు','politics'].includes(category(n))),'ఇంకా రాజకీయ వార్తలు ప్రచురించలేదు.');
   renderCategoryFeed('educationNews',rows.filter(n=>['విద్య','education'].includes(category(n))),'ఇంకా విద్యా వార్తలు ప్రచురించలేదు.');
