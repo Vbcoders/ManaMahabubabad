@@ -53,7 +53,7 @@ async function init(){
   const related=await db.collection('news').where('published','==',true).limit(20).get(),items=[];
   related.forEach(d=>{if(d.id!==id)items.push({id:d.id,...d.data()})});
   items.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-  if(items.length){$('#relatedNews').innerHTML=items.slice(0,4).map(x=>'<a href="article.html?id='+encodeURIComponent(x.id)+'">'+String(x.title||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+' →</a>').join('');$('#relatedSection').hidden=false}
+  if(items.length){$('#relatedNews').innerHTML=items.slice(0,4).map(x=>'<a href="/news/'+encodeURIComponent(x.id)+'">'+String(x.title||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+' →</a>').join('');$('#relatedSection').hidden=false}
  }catch(e){console.error('CitySpot article load failed:',e);showError(e.message==='News request timed out'?'వార్త లోడ్ కావడానికి ఎక్కువ సమయం పడుతోంది. ఇంటర్నెట్ కనెక్షన్‌ను పరిశీలించి మళ్లీ ప్రయత్నించండి.':'వార్తను లోడ్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.')}
 }
 document.addEventListener('DOMContentLoaded',init);
