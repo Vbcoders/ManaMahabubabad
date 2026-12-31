@@ -22,7 +22,7 @@ const dateText = value => {
   return d ? new Intl.DateTimeFormat('te-IN', {dateStyle:'medium'}).format(d) : 'తాజా వార్త';
 };
 const imageUrl = value => /^https:\/\/[^\s"'<>]+$/i.test(String(value || '')) ? String(value) : '';
-const articleUrl = id => SITE + '/article.html?id=' + encodeURIComponent(id);
+const articleUrl = id => SITE + '/news/' + encodeURIComponent(id);
 const response = (body, type='text/html; charset=utf-8', status=200) =>
   new Response(body, {status, headers:{'content-type':type,'cache-control':'public, max-age=60, s-maxage=300'}});
 async function publishedNews(db) {
@@ -36,7 +36,7 @@ function card(n) {
   const content = esc(plain(n.content).slice(0, 320));
   const category = esc(n.category || 'జిల్లా వార్తలు');
   const place = esc(n.location || 'మహబూబాబాద్');
-  const img = imageUrl(n.imageUrl);
+  const img = imageUrl(n.imageUrl) || imageUrl(n.imageData);
   return '<article class="story news-card">' +
     (img ? '<div class="story-image" role="img" aria-label="' + title + '" style="background-image:url(&quot;' + esc(img) + '&quot;);background-size:cover;background-position:center"></div>' : '<div class="story-image" role="img" aria-label="' + title + '"></div>') +
     '<div class="story-content"><span class="tag">' + category + '</span><h3>' + title + '</h3>' +
