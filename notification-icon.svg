@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#4c5669"/>
-  <text x="256" y="365" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="340" font-weight="800" fill="#ffffff">M</text>
+  <rect width="512" height="512" rx="112" fill="#8f171d"/>
+  <rect x="112" y="92" width="288" height="328" rx="28" fill="#fff"/>
+  <path d="M164 168h184M164 218h184M164 268h126" fill="none" stroke="#8f171d" stroke-width="22" stroke-linecap="round"/>
+  <path d="M164 330h72" fill="none" stroke="#d6a24a" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="326" cy="330" r="28" fill="#d6a24a"/>
 </svg>
