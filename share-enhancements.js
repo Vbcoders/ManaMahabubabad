@@ -5,7 +5,7 @@
     return n?.id ? location.origin+'/article.html?id='+encodeURIComponent(n.id) : location.href;
   }
   function makeLines(ctx,value,maxWidth,maxLines){
-    const words=String(value||'').trim().split(/\\s+/).filter(Boolean);
+    const words=String(value||'').trim().split(/\s+/).filter(Boolean);
     const lines=[];let line='';
     for(const word of words){
       const test=line?line+' '+word:word;
@@ -40,8 +40,8 @@
     ctx.fillStyle='#fff';ctx.font='800 34px "Noto Sans Telugu",Arial,sans-serif';ctx.textAlign='center';
     ctx.fillText(String(n?.category||'తాజా వార్తలు'),845,76);ctx.textAlign='left';
 
-    const title=String(n?.title||'తాజా వార్తలు').replace(/\\s+/g,' ').trim();
-    const summary=String(n?.content||'మీ నగరానికి సంబంధించిన తాజా వార్తలు.').replace(/\\s+/g,' ').trim();
+    const title=String(n?.title||'తాజా వార్తలు').replace(/\s+/g,' ').trim();
+    const summary=String(n?.content||'మీ నగరానికి సంబంధించిన తాజా వార్తలు.').replace(/\s+/g,' ').trim();
     ctx.font='900 58px "Noto Sans Telugu",Arial,sans-serif';
     const titleLines=makeLines(ctx,title,972,3);
     ctx.font='600 29px "Noto Sans Telugu",Arial,sans-serif';
