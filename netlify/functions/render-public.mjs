@@ -68,6 +68,19 @@ async function homePage(db) {
   html = html.replace('</head>', '<meta name="news-count" content="' + rows.length + '"></head>');
   return response(html);
 }
+async function articleData(db, id) {
+  if (!/^[A-Za-z0-9_-]{5,150}$/.test(id || '')) return response(JSON.stringify({error:'Invalid article ID'}), 'application/json; charset=utf-8', 400);
+  const doc = await db.collection('news').doc(id).get();
+  if (!doc.exists || doc.data()?.published !== true) return response(JSON.stringify({error:'Published article not found'}), 'application/json; charset=utf-8', 404);
+  const n = doc.data();
+  const created = dateOf(n.createdAt);
+  return response(JSON.stringify({
+    id, title:String(n.title || 'CitySpot News'), content:String(n.content || ''),
+    category:String(n.category || 'జిల్లా వార్తలు'), location:String(n.location || 'మహబూబాబాద్'),
+    imageUrl:imageUrl(n.imageUrl) || imageUrl(n.imageData), views:Math.max(0, Number(n.views) || 0),
+    createdAt:created ? {seconds:Math.floor(created.getTime()/1000)} : null
+  }), 'application/json; charset=utf-8');
+}
 async function articlePage(db, id) {
   if (!/^[A-Za-z0-9_-]{5,150}$/.test(id || '')) return response('వార్త లింక్ సరైనది కాదు.', 'text/plain; charset=utf-8', 400);
   const doc = await db.collection('news').doc(id).get();
@@ -111,7 +124,7 @@ export default async request => {
   const mode = url.searchParams.get('mode') || 'home';
   try {
     const db = getAdmin().firestore();
-    if (mode === 'sitemap') return await sitemap(db);
+    if (mode === 'sitemap') return await sitemap(db);\n    if (mode === 'article-data') return await articleData(db, url.searchParams.get('id') || '');
     if (mode === 'article') return await articlePage(db, url.searchParams.get('id') || '');
     return await homePage(db);
   } catch (error) {
@@ -119,7 +132,7 @@ export default async request => {
     // Keep the existing site usable if the Firebase Admin credential is not
     // configured or temporarily unavailable. Client-side Firebase rendering
     // remains the fallback; server-rendered SEO content requires the secret.
-    const fallbackPath = mode === 'article' ? '/article.html' : '/index.html';
+    if (mode === 'article-data') return response(JSON.stringify({error:'Article service is temporarily unavailable'}), 'application/json; charset=utf-8', 503);\n    const fallbackPath = mode === 'article' ? '/article.html' : '/index.html';
     if (mode !== 'sitemap') {
       try {
         const fallback = await fetch(SITE + fallbackPath);
