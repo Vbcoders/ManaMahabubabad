@@ -56,11 +56,7 @@ async function init(){
   $('#articleShareModal').addEventListener('click',e=>{if(e.target.id==='articleShareModal')e.currentTarget.classList.remove('open')});
   $('#downloadArticleShare').onclick=()=>{const c=$('#shareCanvas'),a=document.createElement('a');a.download='CitySpot-News.png';a.href=c.toDataURL('image/png');a.click()};
   $('#nativeArticleShare').onclick=async()=>{const c=$('#shareCanvas'),url=location.href;if(!navigator.share){try{await navigator.clipboard.writeText(url);$('#nativeArticleShare').textContent='లింక్ కాపీ అయింది'}catch(e){}return}c.toBlob(async blob=>{try{const file=new File([blob],'CitySpot-News.png',{type:'image/png'});const data={title:String(n.title||'CitySpot News')+'\n\nCitySpot\n'+url,text:String(n.title||'CitySpot News')+'\n\nCitySpot\n'+url,files:[file]};if(navigator.canShare&&!navigator.canShare({files:[file]}))delete data.files;await navigator.share(data)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}},'image/png')};
-  // Related stories are optional; the main article must remain visible if this section is unavailable.
-  try{
-   const relatedResponse=await fetch('/.netlify/functions/render-public?mode=home',{cache:'no-store'});
-   if(relatedResponse.ok){/* Homepage content is independent of the article render. */}
-  }catch(relatedError){console.warn('Related stories unavailable:',relatedError)}
+
  }catch(e){console.error('CitySpot article load failed:',e);showError(e.message==='News request timed out'?'వార్త లోడ్ కావడానికి ఎక్కువ సమయం పడుతోంది. ఇంటర్నెట్ కనెక్షన్‌ను పరిశీలించి మళ్లీ ప్రయత్నించండి.':'వార్తను లోడ్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.')}
 }
 document.addEventListener('DOMContentLoaded',init);
