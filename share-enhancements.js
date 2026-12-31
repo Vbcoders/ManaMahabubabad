@@ -7,15 +7,14 @@
     for(const word of words){const test=line?line+' '+word:word;if(x.measureText(test).width>maxWidth&&line){lines.push(line);line=word;if(lines.length>=maxLines)break}else line=test}
     if(line&&lines.length<maxLines)lines.push(line);lines.forEach((v,i)=>x.fillText(v,px,py+i*lineHeight));return lines.length;
   }
-  window.drawShare=function(n){
+  window.drawShare=async function(n){
     const c=document.getElementById('shareCanvas');if(!c)return;c.width=W;c.height=H;
     const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
     x.fillStyle=PAPER;x.fillRect(0,0,W,H);x.fillStyle=NAVY;x.fillRect(0,0,W,188);
-    x.save();x.lineWidth=12;x.strokeStyle='#fff';x.beginPath();x.arc(94,88,43,.55*Math.PI,1.45*Math.PI);x.stroke();
-    x.fillStyle=RED;x.beginPath();x.moveTo(94,39);x.bezierCurveTo(70,39,57,56,57,77);x.bezierCurveTo(57,105,94,139,94,139);x.bezierCurveTo(94,139,131,105,131,77);x.bezierCurveTo(131,56,118,39,94,39);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(94,76,12,0,Math.PI*2);x.fill();
-    x.fillStyle='#fff';x.font='900 66px Arial,sans-serif';x.fillText('City',158,93);
-    const cityWidth=x.measureText('City').width;x.fillStyle=RED;x.fillText('Spot',158+cityWidth+10,93);
-    x.fillStyle='#dce7f7';x.font='700 23px Arial,sans-serif';x.fillText('YOUR CITY. YOUR NEWS.',162,143);
+    const brandMark=new Image();brandMark.src='/cityspot-emblem.svg?v=20270101-brand';
+    try{await brandMark.decode();x.drawImage(brandMark,48,12,145,165)}catch(e){}
+    x.fillStyle='#fff';x.font='900 66px Arial,sans-serif';x.fillText('CitySpot',220,93);
+    x.fillStyle='#dce7f7';x.font='700 23px Arial,sans-serif';x.fillText('YOUR CITY. YOUR NEWS.',224,143);
     x.fillStyle=RED;x.fillRect(0,188,W,9);x.fillStyle=RED;x.fillRect(58,238,120,9);
     x.fillStyle='#64748b';x.font='700 25px Arial,"Noto Sans Telugu",sans-serif';x.fillText(String(n?.category||'తాజా వార్తలు').toUpperCase(),58,304);
     x.fillStyle=INK;x.font='800 58px Arial,"Noto Sans Telugu",sans-serif';
