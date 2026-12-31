@@ -1,4 +1,4 @@
-/* ManaMahabubabad Firebase Messaging service worker */
+/* News platform Firebase Messaging service worker */
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
 
@@ -20,18 +20,21 @@ self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 
 messaging.onBackgroundMessage(async payload=>{
-  if(payload?.notification)return;
   const d=payload?.data||{};
-  const title=d.title||'ManaMahabubabad';
-  const body=d.body||'కొత్త వార్త వచ్చింది.';
-  await self.registration.showNotification(title,{
+  const n=payload?.notification||{};
+  const title=d.title||n.title||'Latest News';
+  const body=d.body||n.body||'కొత్త వార్త వచ్చింది.';
+  const image=d.imageUrl||n.image||'';
+  const options={
     body,
-    icon:'/notification-icon.svg?v=20261220-M',
-    badge:'/notification-icon.svg?v=20261220-M',
-    tag:d.notificationId||('mm-'+Date.now()),
+    icon:'/notification-icon.svg?v=20261231-news',
+    badge:'/notification-icon.svg?v=20261231-news',
+    tag:d.notificationId||('news-'+(d.newsId||Date.now())),
     renotify:true,
     data:{url:d.url||'./',newsId:d.newsId||''}
-  });
+  };
+  if(image && /^https:\/\//i.test(image)) options.image=image;
+  await self.registration.showNotification(title,options);
 });
 
 self.addEventListener('notificationclick',event=>{
