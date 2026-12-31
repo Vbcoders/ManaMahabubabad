@@ -124,7 +124,8 @@ export default async request => {
   const mode = url.searchParams.get('mode') || 'home';
   try {
     const db = getAdmin().firestore();
-    if (mode === 'sitemap') return await sitemap(db);\n    if (mode === 'article-data') return await articleData(db, url.searchParams.get('id') || '');
+    if (mode === 'sitemap') return await sitemap(db);
+    if (mode === 'article-data') return await articleData(db, url.searchParams.get('id') || '');
     if (mode === 'article') return await articlePage(db, url.searchParams.get('id') || '');
     return await homePage(db);
   } catch (error) {
@@ -132,7 +133,8 @@ export default async request => {
     // Keep the existing site usable if the Firebase Admin credential is not
     // configured or temporarily unavailable. Client-side Firebase rendering
     // remains the fallback; server-rendered SEO content requires the secret.
-    if (mode === 'article-data') return response(JSON.stringify({error:'Article service is temporarily unavailable'}), 'application/json; charset=utf-8', 503);\n    const fallbackPath = mode === 'article' ? '/article.html' : '/index.html';
+    if (mode === 'article-data') return response(JSON.stringify({error:'Article service is temporarily unavailable'}), 'application/json; charset=utf-8', 503);
+    const fallbackPath = mode === 'article' ? '/article.html' : '/index.html';
     if (mode !== 'sitemap') {
       try {
         const fallback = await fetch(SITE + fallbackPath);
