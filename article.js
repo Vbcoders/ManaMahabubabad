@@ -4,7 +4,7 @@ function dateText(v){const d=v?.toDate?v.toDate():v?.seconds?new Date(v.seconds*
 function safeImage(v){const s=String(v||'');return /^https:\/\/[^\s"'<>]+$/i.test(s)||/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(s)?s:''}
 function showError(msg){$('#articleState').textContent=msg}
 async function init(){
- const id=new URLSearchParams(location.search).get('id');
+ const params=new URLSearchParams(location.search);const pathMatch=location.pathname.match(/^\\/news\\/([A-Za-z0-9_-]+)\\/?$/);const id=params.get('id')||pathMatch?.[1];
  if(!id||!/^[A-Za-z0-9_-]{5,150}$/.test(id)){showError('ఈ వార్త లింక్ సరైనది కాదు.');return}
  try{
   if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);

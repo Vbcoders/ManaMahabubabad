@@ -4,3 +4,23 @@
 
 [functions]
   node_bundler = "esbuild"
+
+# Serve crawlable HTML containing published Firebase news, while keeping the
+# existing static templates available at /index.html and /article.html.
+[[redirects]]
+  from = "/"
+  to = "/.netlify/functions/render-public?mode=home"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/news/*"
+  to = "/.netlify/functions/render-public?mode=article&id=:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/sitemap.xml"
+  to = "/.netlify/functions/render-public?mode=sitemap"
+  status = 200
+  force = true
