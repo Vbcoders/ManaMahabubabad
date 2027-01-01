@@ -2,7 +2,7 @@
 (function(){
   const W=1080,H=1920,SCALE=2,NAVY='#102447',RED='#d9273b',INK='#102447',CREAM='#fffdf8',MUTED='#77736d';
   function wrap(ctx,value,maxWidth,maxLines){
-    const words=String(value||'').trim().split(/\\s+/).filter(Boolean),lines=[];let line='';
+    const words=String(value||'').trim().split(/\s+/).filter(Boolean),lines=[];let line='';
     for(const word of words){
       const test=line?line+' '+word:word;
       if(ctx.measureText(test).width>maxWidth&&line){
@@ -32,8 +32,8 @@
       ctx.fillStyle='#fff';ctx.font='800 54px Arial,sans-serif';ctx.textAlign='center';ctx.fillText('CITYSPOT NEWS',W/2,photoH/2);ctx.textAlign='left';
     }
     function finish(){
-      const title=String(n?.title||'తాజా వార్తలు').replace(/\\s+/g,' ').trim();
-      const summary=String(n?.content||'').replace(/\\s+/g,' ').trim();
+      const title=String(n?.title||'తాజా వార్తలు').replace(/\s+/g,' ').trim();
+      const summary=String(n?.content||'').replace(/\s+/g,' ').trim();
       const category=String(n?.category||'మహబూబాబాద్');
       const reporter=String(n?.reporterName||n?.authorName||'Reporter').trim();
       const email=String(n?.reporterEmail||'').trim();
