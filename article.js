@@ -37,7 +37,7 @@ async function init(){
   $('meta[property="og:title"]')?.setAttribute('content',title);
   $('meta[property="og:description"]')?.setAttribute('content',content.slice(0,155));
   if(img){let ogImage=$('meta[property="og:image"]');if(!ogImage){ogImage=document.createElement('meta');ogImage.setAttribute('property','og:image');document.head.appendChild(ogImage)}ogImage.setAttribute('content',img)}
-  $('#articleTitle').textContent=title;$('#articleCategory').textContent=n.category||'మహబూబాబాద్';$('#articleReporter').textContent=n.reporterName||'CitySpot Reporter';
+  $('#articleTitle').textContent=title;$('#articleCategory').textContent=n.category||'మహబూబాబాద్';const reportTitle=$('#reportArticleTitle'),reportUrl=$('#reportArticleUrl');if(reportTitle)reportTitle.value=title;if(reportUrl)reportUrl.value=location.href;$('#articleReporter').textContent=n.reporterName||'CitySpot Reporter';
   $('#articleMeta').textContent=dateText(n.createdAt)+' • '+String(n.location||'మహబూబాబాద్')+' • 👁 '+n.views.toLocaleString('en-IN')+' views';
   $('#articleContent').textContent=content;
   if(img){$('#articleImage').src=img;$('#articleImage').alt=title;$('#articleImage').hidden=false}
