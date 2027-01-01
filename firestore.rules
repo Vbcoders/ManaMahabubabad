@@ -12,6 +12,26 @@ service cloud.firestore {
       return request.auth != null && request.resource.data.reporterUid == request.auth.uid;
     }
 
+    match /reporterProfiles/{uid} {
+      allow read: if request.auth != null
+        && (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 45
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.phone is string
+        && request.resource.data.phone == request.auth.token.phone_number;
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.phone == resource.data.phone
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','updatedAt']);
+      allow delete: if isAdmin();
+    }
+
     match /news/{newsId} {
       allow read: if resource.data.published == true || isOwner() || isAdmin();
       allow create: if isNewOwner()
