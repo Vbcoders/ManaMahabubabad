@@ -15,7 +15,7 @@ async function init(){
    const image=$('#articleImage');
    const views=await recordArticleView(id,0);
    $('#articleMeta').textContent+=' • 👁 '+views.toLocaleString('en-IN')+' views';
-   const n={id,title:preTitle,content:preContent,category:$('#articleCategory')?.textContent||'',imageUrl:image?.src||'',views};
+   const n={id,title:preTitle,content:preContent,category:$('#articleCategory')?.textContent||'',imageUrl:image?.src||'',views,reporterName:$('#articleReporter')?.textContent||'Reporter'};
    $('#shareArticle').onclick=()=>{if(typeof window.drawShare==='function')window.drawShare(n);$('#articleShareModal').classList.add('open')};
    $('#closeArticleShare').onclick=()=>$('#articleShareModal').classList.remove('open');
    $('#articleShareModal').addEventListener('click',e=>{if(e.target.id==='articleShareModal')e.currentTarget.classList.remove('open')});
