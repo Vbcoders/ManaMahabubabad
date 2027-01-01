@@ -36,7 +36,6 @@
       const summary=String(n?.content||'').replace(/\s+/g,' ').trim();
       const category=String(n?.category||'మహబూబాబాద్');
       const reporter=String(n?.reporterName||n?.authorName||'Reporter').trim();
-      const email=String(n?.reporterEmail||'').trim();
       ctx.fillStyle=CREAM;ctx.fillRect(0,photoH,W,H-photoH);
       // CitySpot wordmark is deliberately printed above the location/category line.
       ctx.fillStyle=NAVY;ctx.font='700 58px Georgia,serif';ctx.fillText('City',54,710);
@@ -62,10 +61,6 @@
       ctx.fillStyle='#77736d';ctx.font='500 27px Arial,sans-serif';ctx.fillText('Reporter:',58,reporterY);
       const labelW=ctx.measureText('Reporter: ').width;
       ctx.fillStyle='#343434';ctx.font='800 29px Arial,sans-serif';ctx.fillText(reporter,58+labelW,reporterY);
-      if(email){
-        const nameW=ctx.measureText(reporter).width;
-        ctx.fillStyle='#77736d';ctx.font='500 25px Arial,sans-serif';ctx.fillText(' • '+email,58+labelW+nameW+8,reporterY);
-      }
       ctx.fillStyle=MUTED;ctx.font='600 24px Arial,sans-serif';
       ctx.fillText('mahabubabad.netlify.app',58,H-72);
     }
