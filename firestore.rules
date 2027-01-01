@@ -23,7 +23,9 @@ service cloud.firestore {
         && request.resource.data.email is string
         && request.resource.data.email.size() <= 254
         && request.resource.data.phone is string
-        && request.resource.data.phone == request.auth.token.phone_number;
+        && request.resource.data.phone == ''
+        && request.resource.data.email == request.auth.token.email
+        && request.auth.token.email_verified == true;
       allow update: if request.auth != null
         && request.auth.uid == uid
         && request.resource.data.phone == resource.data.phone
