@@ -25,20 +25,20 @@ async function renderReporters(rows){
  rows.forEach(n=>{
   const email=reporterEmailOf(n),key=String(n.reporterUid||email||n.reporterName||'unknown').trim().toLowerCase();
   if(key==='unknown')return;
-  if(!map.has(key))map.set(key,{key,uid:n.reporterUid||'',name:n.reporterName||'Reporter',email,phone:n.reporterPhone||'',stories:[],latest:n.createdAt});
-  const p=map.get(key);p.stories.push(n);if(!p.email&&email)p.email=email;if(!p.phone&&n.reporterPhone)p.phone=n.reporterPhone;
+  if(!map.has(key))map.set(key,{key,uid:n.reporterUid||'',name:n.reporterName||'Reporter',email,stories:[],latest:n.createdAt});
+  const p=map.get(key);p.stories.push(n);if(!p.email&&email)p.email=email;
   if((dateValue(n.createdAt)?.getTime()||0)>(dateValue(p.latest)?.getTime()||0))p.latest=n.createdAt;
  });
  try{
   const profiles=await db.collection('reporterProfiles').get();
   profiles.forEach(doc=>{
    const d=doc.data()||{},key=doc.id;
-   if(!map.has(key))map.set(key,{key,uid:key,name:d.name||'Reporter',email:d.email||'',phone:d.phone||'',stories:[],latest:d.createdAt});
-   else{const p=map.get(key);p.uid=key;p.name=d.name||p.name;p.email=d.email||p.email;p.phone=d.phone||p.phone;}
+   if(!map.has(key))map.set(key,{key,uid:key,name:d.name||'Reporter',email:d.email||'',stories:[],latest:d.createdAt});
+   else{const p=map.get(key);p.uid=key;p.name=d.name||p.name;p.email=d.email||p.email;}
   });
  }catch(e){console.warn('Reporter profiles could not be loaded; showing story-based reporters only.',e)}
  const people=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name));
- const q=String($('#reporterSearch')?.value||'').trim().toLowerCase(),visible=people.filter(p=>(p.name+' '+p.email+' '+p.phone).toLowerCase().includes(q)),list=$('#reporterList');
+ const q=String($('#reporterSearch')?.value||'').trim().toLowerCase(),visible=people.filter(p=>(p.name+' '+p.email).toLowerCase().includes(q)),list=$('#reporterList');
  if(!list)return;
  if(!visible.length){list.innerHTML='<div class="empty">No reporters found.</div>';return}
  const cs=await Promise.all(visible.map(async p=>{const key=p.uid||('email_'+encodeURIComponent(p.email||''));if(!key)return {status:'unknown'};try{const d=await db.collection('reporterControls').doc(key).get();return d.exists?d.data():{status:'active'}}catch(e){return {status:'error'}}}));
