@@ -23,7 +23,7 @@
     canvas.width=W*SCALE;canvas.height=H*SCALE;
     const ctx=canvas.getContext('2d');ctx.setTransform(SCALE,0,0,SCALE,0,0);
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-    try{await document.fonts.ready;await Promise.all([document.fonts.load('800 54px "Noto Sans Telugu"'),document.fonts.load('500 38px "Noto Sans Telugu"')])}catch(e){}
+    try{await document.fonts.ready;await Promise.all([document.fonts.load('800 54px "Noto Serif Telugu"'),document.fonts.load('500 38px "Noto Serif Telugu"')])}catch(e){}
     ctx.fillStyle=CREAM;ctx.fillRect(0,0,W,H);
     const photoY=0,photoH=620;
     function drawFallback(){
@@ -43,16 +43,16 @@
       ctx.fillStyle=RED;ctx.font='700 58px Georgia,serif';ctx.fillText('Spot',54+cityWidth-2,710);
       ctx.fillStyle=RED;ctx.fillRect(54,738,972,3);
       // Category and views occupy the same row; no Published status.
-      ctx.fillStyle=RED;ctx.font='800 34px "Noto Sans Telugu",Arial,sans-serif';ctx.fillText(category,56,805);
+      ctx.fillStyle=RED;ctx.font='800 34px "Noto Serif Telugu","Noto Sans Telugu",Arial,sans-serif';ctx.fillText(category,56,805);
       const views=Math.max(0,Number(n?.views)||0).toLocaleString('en-IN')+' views';
       ctx.font='800 27px Arial,sans-serif';const vw=ctx.measureText(views).width+62;
       ctx.fillStyle='#e1f7e8';ctx.beginPath();ctx.roundRect(W-56-vw,756,vw,66,33);ctx.fill();
       ctx.fillStyle='#17623a';ctx.fillText(views,W-56-vw+31,799);
-      ctx.fillStyle=INK;ctx.font='800 54px "Noto Sans Telugu",sans-serif';
+      ctx.fillStyle=INK;ctx.font='800 54px "Noto Serif Telugu","Noto Sans Telugu",sans-serif';
       const titleLines=wrap(ctx,title,968,4),titleTop=895,titleLH=76;
       drawLines(ctx,titleLines,56,titleTop,titleLH);
       const summaryTop=titleTop+titleLines.length*titleLH+30;
-      ctx.fillStyle='#77736d';ctx.font='500 38px "Noto Sans Telugu",sans-serif';
+      ctx.fillStyle='#77736d';ctx.font='500 38px "Noto Serif Telugu","Noto Sans Telugu",sans-serif';
       const reporterBlock=220,summaryLH=62;
       const maxSummary=Math.max(1,Math.min(10,Math.floor((H-summaryTop-reporterBlock)/summaryLH)));
       const summaryLines=wrap(ctx,summary,968,maxSummary);
