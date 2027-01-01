@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/style.css?v=20270101-reporter-public-name">
 <style>
 .article-shell{max-width:900px;margin:28px auto 60px;padding:0 18px}.article-detail{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.article-detail-image{width:100%;max-height:480px;object-fit:cover;display:block;background:#eee5d9}.article-detail-body{padding:clamp(20px,5vw,46px)}.article-detail h1{font-family:'Noto Sans Telugu',sans-serif;font-size:clamp(25px,4vw,38px);line-height:1.55;margin:10px 0 14px}.article-detail-content{font-size:16px;line-height:2.15;white-space:pre-wrap;color:var(--ink);margin-top:24px}.article-detail .meta{font-size:12px}.article-related{margin-top:28px}.article-related h2{font-size:21px}.article-related a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700}.article-state{padding:55px 20px;text-align:center;color:var(--muted)}.article-share{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
-</style>
+ .article-report-box{margin-top:28px;padding:22px;border:1px solid var(--line);border-radius:13px;background:var(--card)}.article-report-box h2{font-size:20px;margin:0 0 8px}.article-report-box p{font-size:13px;color:var(--muted);line-height:1.8} .cityspot-form{display:grid;gap:14px;margin:16px 0}.cityspot-form label{display:grid;gap:7px;font-size:14px;font-weight:700;color:var(--ink)}.cityspot-form input,.cityspot-form select,.cityspot-form textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg,#fff);color:var(--ink);font:inherit}.cityspot-form textarea{resize:vertical}.cityspot-form button{justify-self:start;border:0;cursor:pointer}.form-trap{position:absolute;left:-5000px}</style>
 </head>
 <body>
 <div class="top-strip"><div class="container top-inner"><span>● CITYSPOT NEWS</span><span>మహబూబాబాద్ జిల్లా • తెలంగాణ</span></div></div>
@@ -25,7 +25,14 @@
 <main class="article-shell"><div id="articleState" class="article-state">వార్తను లోడ్ చేస్తున్నాం…</div>
 <article id="articleDetail" class="article-detail" hidden>
 <img id="articleImage" class="article-detail-image" alt="" hidden>
-<div class="article-detail-body"><span id="articleCategory" class="tag"></span><h1 id="articleTitle"></h1><div id="articleMeta" class="meta"></div><div id="articleReporter" class="article-reporter-name"></div><div id="articleContent" class="article-detail-content"></div><div class="article-share"><button id="shareArticle" class="share-btn" type="button">↗ వార్తను షేర్ చేయండి</button><a class="read-btn" href="/index.html">మరిన్ని వార్తలు →</a></div></div>
+<div class="article-detail-body"><span id="articleCategory" class="tag"></span><h1 id="articleTitle"></h1><div id="articleMeta" class="meta"></div><div id="articleReporter" class="article-reporter-name"></div><div id="articleContent" class="article-detail-content"></div><section class="article-report-box"><h2>ఈ వార్తపై ఫిర్యాదు / సవరణ సూచించండి</h2><p>ఈ కథనంలో తప్పు సమాచారం, అసంపూర్ణ వివరాలు లేదా అనుచిత అంశం ఉంటే CitySpot సంపాదకీయ బృందానికి తెలియజేయండి.</p>
+<form name="cityspot-news-report" method="POST" action="/contact-thanks.html" data-netlify="true" netlify-honeypot="bot-field" class="cityspot-form"><input type="hidden" name="form-name" value="cityspot-news-report"><input type="hidden" name="article-title" id="reportArticleTitle"><input type="hidden" name="article-url" id="reportArticleUrl"><p class="form-trap"><label>Do not fill this: <input name="bot-field"></label></p>
+<label>మీ పేరు<input name="name" type="text" maxlength="80" required placeholder="మీ పేరు"></label>
+<label>మీ ఇమెయిల్ / ఫోన్ (ఐచ్ఛికం)<input name="reply-contact" type="text" maxlength="120" placeholder="సంప్రదింపు వివరాలు"></label>
+<label>సమస్య రకం<select name="issue-type" required><option value="">ఎంచుకోండి</option><option>తప్పు సమాచారం</option><option>అసంపూర్ణ సమాచారం</option><option>అనుచిత కంటెంట్</option><option>ఇతర సవరణ</option></select></label>
+<label>వివరాలు<textarea name="details" rows="5" maxlength="5000" required placeholder="ఏ వాక్యం లేదా విషయం తప్పుగా ఉంది? సరైన వివరాలు రాయండి."></textarea></label>
+<button class="primary-btn" type="submit">రిపోర్ట్ పంపండి</button></form><p>ఇమెయిల్: <a href="mailto:vikasvikas3339@gmail.com">vikasvikas3339@gmail.com</a></p></section>
+<div class="article-share"><button id="shareArticle" class="share-btn" type="button">↗ వార్తను షేర్ చేయండి</button><a class="read-btn" href="/index.html">మరిన్ని వార్తలు →</a></div></div>
 </article>
 <section class="article-related" id="relatedSection" hidden><h2>ఇతర వార్తలు</h2><div id="relatedNews"></div></section>
 </main>
