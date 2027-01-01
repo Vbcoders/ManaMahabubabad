@@ -53,9 +53,9 @@
       const titleLines=wrap(ctx,title,968,4),titleTop=895,titleLH=76;
       drawLines(ctx,titleLines,56,titleTop,titleLH);
       const summaryTop=titleTop+titleLines.length*titleLH+30;
-      ctx.fillStyle='#77736d';ctx.font='500 38px "Noto Sans Telugu",Arial,sans-serif';
-      const reporterBlock=220,summaryLH=62;
-      const maxSummary=Math.max(1,Math.min(10,Math.floor((H-summaryTop-reporterBlock)/summaryLH)));
+      ctx.fillStyle=INK;ctx.font='800 48px "Noto Sans Telugu",Arial,sans-serif';
+      const reporterBlock=220,summaryLH=68;
+      const maxSummary=Math.max(1,Math.min(8,Math.floor((H-summaryTop-reporterBlock)/summaryLH)));
       const summaryLines=wrap(ctx,summary,968,maxSummary);
       drawLines(ctx,summaryLines,58,summaryTop,summaryLH);
       const reporterY=Math.min(H-205,summaryTop+summaryLines.length*summaryLH+62);
