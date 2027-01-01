@@ -26,7 +26,7 @@ function setupReporterImageCrop(){
   const image=$('#reporterCropImage'),close=()=>{modal.classList.remove('open');if(newsCropper){newsCropper.destroy();newsCropper=null;}};
   input.addEventListener('change',()=>{
     const file=input.files?.[0];if(!file)return;
-    if(!/^image\\/(jpeg|png|webp)$/.test(file.type)){toast('JPG, PNG లేదా WebP image మాత్రమే ఎంచుకోండి');input.value='';return;}
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)){toast('JPG, PNG లేదా WebP image మాత్రమే ఎంచుకోండి');input.value='';return;}
     const reader=new FileReader();reader.onload=()=>{image.src=reader.result;modal.classList.add('open');if(newsCropper)newsCropper.destroy();if(window.Cropper){newsCropper=new Cropper(image,{viewMode:1,dragMode:'move',aspectRatio:16/9,autoCropArea:.92,background:false,responsive:true,restore:false,checkOrientation:true, guides:true,center:true,highlight:true,zoomOnWheel:true,zoomOnTouch:true});}else{toast('Image crop tool load కాలేదు. మళ్లీ refresh చేయండి');close();}};reader.readAsDataURL(file);
   });
   $('#cropCancel').onclick=close;$('.reporter-crop-close').onclick=close;
