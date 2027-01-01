@@ -155,3 +155,8 @@ body.dark .translate-btn{color:#fca5a5;border-color:#8f171d}
 .article-report-toggle>summary::-webkit-details-marker{display:none}
 .article-report-toggle[open]>summary{margin-bottom:14px}
 .article-report-toggle .cityspot-form{margin-top:12px}
+
+
+/* Telugu newspaper-style serif typography for news headlines and reading text */
+.lead-body h2,.mini-card h3,.story-content h3,.article-modal h2{font-family:'Noto Serif Telugu','Noto Sans Telugu',serif;font-weight:800;}
+.story-content p,.lead-body p{font-family:'Noto Serif Telugu','Noto Sans Telugu',serif;font-weight:500;}
